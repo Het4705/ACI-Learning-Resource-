@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Genetic Algorithm and Ant Colony Optimization | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">5. Genetic Algorithm and Ant Colony Optimization</h1>
+<p class="lead">Two population-based searches. A genetic algorithm evolves candidate solutions through selection, crossover and mutation. Ant colony optimization lets simulated ants lay and follow pheromone trails. Covers CS#5 and CS#6.</p>
+<p><span class="src src-slide">CS#5 slides</span><span class="src src-slide">CS#6 slides</span><span class="src src-supp">Supplementary where marked</span></p>
+
+<h2>Level 1: The big idea</h2>
+<p><b>Genetic algorithm (GA).</b> Nature improves species over generations: fitter individuals have more offspring, and offspring mix and vary their traits. A GA applies the same loop to candidate solutions. Keep a population of solutions, score them, let the better ones breed, add random variation, and repeat.</p>
+<p><b>Ant colony optimization (ACO).</b> Real ants find short routes to food by laying pheromone. Shorter routes get reinforced more often, so the colony converges on them. ACO copies this with artificial ants that choose edges with probability based on pheromone and distance.</p>
+
+<div class="explain-again"><button>Explain again (simpler)</button>
+<div class="simple">A GA is a team of candidate answers that take turns: the strong ones get to reproduce, children mix their parents' parts, and occasionally a random change keeps things fresh. ACO is a crowd of walkers who leave footprints on good paths; more footprints attract more walkers, and old footprints slowly fade so new routes can be found.</div></div>
+
+<h2>Level 2: Genetic algorithm vocabulary</h2>
+<table>
+<tr><th>Term</th><th>Biology</th><th>Algorithm (slides)</th></tr>
+<tr><td>Population</td><td>Collection of individuals</td><td>Collection of candidate states</td></tr>
+<tr><td>Individual / chromosome</td><td>An organism's genetic code</td><td>One candidate solution, e.g. [1, 4, 2, 2]</td></tr>
+<tr><td>Gene / trait</td><td>A unit of inheritance</td><td>One position in the chromosome</td></tr>
+<tr><td>Fitness</td><td>Health, survival</td><td>The objective value to maximise, e.g. non-attacking queen pairs</td></tr>
+<tr><td>Selection</td><td>Survival of the fittest</td><td>Choose parents according to fitness</td></tr>
+<tr><td>Crossover</td><td>Mating / recombination</td><td>Swap segments of two parents</td></tr>
+<tr><td>Mutation</td><td>Random change in DNA</td><td>Randomly alter a gene</td></tr>
+<tr><td>Replacement</td><td>New generation replaces old</td><td>Build the next population from parents and children</td></tr>
+</table>
+
+<h2>Level 2: The basic loop</h2>
+<ol>
+<li><b>Represent</b> candidate solutions as chromosomes.</li>
+<li><b>Initialise</b> a population of random individuals.</li>
+<li><b>Evaluate</b> the fitness of each individual.</li>
+<li><b>Stop</b> if a solution reaches the threshold fitness, or after a maximum number of generations, or when the population stops changing.</li>
+<li><b>Select</b> parents according to fitness.</li>
+<li><b>Crossover</b> parents to produce children.</li>
+<li><b>Mutate</b> the children to keep diversity.</li>
+<li><b>Replace</b> the old population with the new one and repeat from step 3.</li>
+</ol>
+<p>The CS#6 slides use fitness = number of non-attacking queen pairs, with a threshold of 6.</p>
+<div class="callout mistake"><b class="t">Note on the slides</b>The example is titled "8-Queens", but its states have only four positions and its threshold is 6. Six is the number of pairs for 4 queens (4 choose 2), not 8 queens (28 pairs). The worked example below uses 4 queens, which is consistent with the threshold.</div>
+
+<h3>Selection methods (CS#6 slide table)</h3>
+<table>
+<tr><th>Method</th><th>How it works</th></tr>
+<tr><td>Roulette wheel</td><td>Probability of selection proportional to fitness; spin the wheel</td></tr>
+<tr><td>Tournament</td><td>Pick a random subset, take the fittest of them; repeat until enough parents</td></tr>
+<tr><td>Rank</td><td>Probability depends on rank, not raw fitness value</td></tr>
+<tr><td>Elitism</td><td>The best individual(s) pass unchanged to the next generation</td></tr>
+</table>
+
+<h3>Crossover and mutation</h3>
+<ul>
+<li><b>Single-point crossover:</b> cut both parents at one random point and swap the tails.</li>
+<li><b>Multi-point crossover:</b> several cut points, alternating segments.</li>
+<li><b>Uniform crossover:</b> each gene is taken from either parent with equal probability.</li>
+<li><b>Mutation:</b> change one or more genes at random, with a small probability, so the population does not converge too early.</li>
+</ul>
+<p><span class="src src-supp">Supplementary</span> The slides do not compare replacement schemes. Generational replacement replaces the whole population each generation; elitism keeps the best individual; steady-state replacement changes only a few individuals at a time.</p>
+
+<h2>Level 3: Techniques and applications</h2>
+<p>The slides list three design techniques: a good <b>fitness function</b>, <b>diversity</b> in the population, and <b>randomisation</b>. GAs suit creative, exploratory and planning tasks, and static problems where a reasonable answer is enough. They give <b>no convergence guarantee</b>.</p>
+<p>The CS#5 exercise asks for a one-point crossover of [1,2,3,4,5,6,7,8] with [8,7,6,5,4,3,2,1] after position 4. Child 1 = [1,2,3,4] + [4,3,2,1] = [1,2,3,4,4,3,2,1].</p>
+
+<h2>Level 5: Worked example, one GA iteration on 4-queens</h2>
+<p>Representation: chromosome [r1, r2, r3, r4], where r_i is the row of the queen in column i. Fitness = non-attacking pairs out of 6. A solution has fitness 6, for example [2,4,1,3] or [3,1,4,2].</p>
+<p><span class="src src-slide">Slide population</span> A = [1,4,2,2], B = [2,1,3,4], C = [1,4,3,2], D = [2,1,4,1].</p>
+<table>
+<tr><th>Individual</th><th>Conflicting pairs</th><th>Fitness</th><th>Roulette probability (fitness ÷ 13)</th></tr>
+<tr><td>A = [1,4,2,2]</td><td>2</td><td>4</td><td>0.31</td></tr>
+<tr><td>B = [2,1,3,4]</td><td>2</td><td>4</td><td>0.31</td></tr>
+<tr><td>C = [1,4,3,2]</td><td>4</td><td>2</td><td>0.15</td></tr>
+<tr><td>D = [2,1,4,1]</td><td>3</td><td>3</td><td>0.23</td></tr>
+</table>
+<p><b>Selection.</b> Suppose the roulette spins pick the pairs (D, A) and (A, C). These match the slide's probabilities.</p>
+<p><b>Crossover (single point).</b> Pair (D, A), cut after gene 1: D[1] + A[2..4] = [2,4,2,2]; A[1] + D[2..4] = [1,1,4,1]. Pair (A, C), cut after gene 2: A[1..2] + C[3..4] = [1,4,3,2]; C[1..2] + A[3..4] = [1,4,2,2].</p>
+<table>
+<tr><th>Child</th><th>Fitness</th></tr>
+<tr><td>[2,4,2,2]</td><td>2</td></tr>
+<tr><td>[1,1,4,1]</td><td>3</td></tr>
+<tr><td>[1,4,3,2]</td><td>2</td></tr>
+<tr><td>[1,4,2,2]</td><td>4</td></tr>
+</table>
+<p><b>Mutation.</b> Change gene 3 of [2,4,2,2] from 2 to 1, giving [2,4,1,2] with fitness 3. The other children are unchanged.</p>
+<p><b>Replacement with elitism.</b> Keep the best parent A = [1,4,2,2] (fitness 4), then add the best of the rest. The next generation is {[1,4,2,2], [2,4,1,2], [1,1,4,1], [1,4,3,2]} with fitnesses 4, 3, 3, 2. The best is still 4, so we repeat until a fitness of 6 appears.</p>
+<div class="callout tip"><b class="t">Exam tip</b>In a GA question, show each step with a heading (population, fitness, probabilities, selection, crossover, mutation, next generation). The sample paper asks for exactly this for an integer equation problem.</div>
+
+<h2>Level 2: Ant colony optimization, the idea</h2>
+<p>Real ants walking between nest and food leave a chemical trail, pheromone. Ants prefer stronger trails. Short paths are completed faster, so their pheromone is reinforced more often, and the colony settles on them. Pheromone also <b>evaporates</b>, so routes that are no longer used fade.</p>
+<p>In ACO, an artificial ant builds a solution step by step. At each node it picks the next node with a probability that depends on pheromone (learned experience) and on the link cost (a heuristic, η = 1/cost).</p>
+
+<h2>Level 3: ACO parameters and formulas</h2>
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>N</td><td>Number of ants (N &gt; 1)</td></tr>
+<tr><td>τ0</td><td>Initial pheromone amount</td></tr>
+<tr><td>τij</td><td>Pheromone on the edge from i to j</td></tr>
+<tr><td>ηij</td><td>Heuristic desirability = 1 / cost of link (i, j)</td></tr>
+<tr><td>α</td><td>Importance of pheromone (exploitation of experience)</td></tr>
+<tr><td>β</td><td>Importance of route cost (heuristic)</td></tr>
+<tr><td>ρ</td><td>Evaporation rate, 0 &lt; ρ &lt; 1</td></tr>
+<tr><td>Q</td><td>Constant for pheromone deposit</td></tr>
+<tr><td>visitedk</td><td>Nodes already visited by ant k</td></tr>
+<tr><td>fk</td><td>Route cost found by ant k</td></tr>
+</table>
+<div class="math">Transition probability: P_ij = [τij^α · ηij^β] / Σ_{h ∉ visited_k} [τih^α · ηih^β]<br>
+Pheromone update: τij(new) = (1 − ρ) · τij(old) + Δτij<br>
+Deposit: Δτij = Q / f_k if ant k uses edge (i, j), otherwise 0</div>
+<p>The slide's construction step uses τ0 for initialisation, and the stopping rule is a fixed number of iterations. If an ant reaches the iteration limit before the destination, it is dropped.</p>
+<div class="callout mistake"><b class="t">Note on the slides</b>The parameter slide says "set τ0 to 0", but the TSP example starts with non-zero pheromone values. With τ = 0 every transition probability is 0. Use non-zero initial pheromone (as the example does) and say so in your answer.</div>
+
+<h3>Exploration versus exploitation</h3>
+<p>Large α (or pheromone-heavy choices) <b>exploits</b> known good paths. Large β (or distance-heavy choices) favours short edges now. Evaporation (ρ) and random choice <b>explore</b> new paths. Good ACO runs balance these two forces; the slides tie the parameters directly to this trade-off.</p>
+
+<h2>Level 5: Worked example, TSP with 5 cities (CS#6 slide)</h2>
+<p>Parameters: 5 ants, start at city 4, α = 0.5, β = 0.75, ρ = 0.1, Q = 100. Distances: d12 = 65, d13 = 52, d14 = 69, d15 = 72, d23 = 39, d24 = 28, d25 = 43, d34 = 72, d35 = 62, d45 = 49. Initial pheromone: τ12 = 0.54, τ13 = 0.53, τ14 = 0.35, τ15 = 0.24, τ23 = 0.53, τ24 = 0.39, τ25 = 0.18, τ34 = 0.32, τ35 = 0.90, τ45 = 0.68.</p>
+<p><b>Step 1 (at city 4, unvisited 1, 2, 3, 5).</b> Probabilities from the slide: P41 = 0.1723, P42 = 0.3577, P43 = 0.1596, P45 = 0.3104. Choose city 2 (largest).</p>
+<p><b>Step 2 (at 2, unvisited 1, 3, 5).</b> P21 = 0.3086, P23 = 0.4485, P25 = 0.2429. Choose city 3.</p>
+<p><b>Step 3 (at 3, unvisited 1, 5).</b> P31 = 0.4668, P35 = 0.5332. Choose city 5.</p>
+<p><b>Step 4 and 5.</b> The only unvisited city from 5 is 1, then the ant returns to 4.</p>
+<div class="math">Tour: 4 → 2 → 3 → 5 → 1 → 4<br>Length = 28 + 39 + 62 + 72 + 69 = 270</div>
+<p><b>Pheromone update.</b> Evaporate every edge by ρ = 0.1, then add Δτ = Q / f_k = 100 / 270 ≈ 0.37 to each edge on this tour. Edges such as (2, 4) and (3, 5) gain pheromone, so later ants are more likely to use them.</p>
+<p><span class="src src-supp">Verified by us</span> The probabilities above follow from the formula with the given values; for example, P42 = (0.39^0.5 · (1/28)^0.75) / (sum over cities 1, 2, 3, 5) ≈ 0.3577, matching the slide.</p>
+
+<h2>Level 4: Interactive lab, ACO</h2>
+<p>Each click moves the current ant one step. The table shows the transition probabilities from the current city. Choose "most probable city" to reproduce the slide, or "roulette" to see random exploration. The log shows each completed tour and the pheromone update.</p>
+<div class="lab" data-lab="aco"></div>
+
+<h2>Level 4: Interactive lab, genetic algorithm on 4-queens</h2>
+<p>Each click creates a new generation with roulette selection, one-point crossover, and a chance of mutation, with the best individual kept (elitism). Watch the best fitness rise towards 6. Change the seed to see a different run.</p>
+<div class="lab" data-lab="ga"></div>
+
+<h2>Level 3: Comparing ACO and GA</h2>
+<table>
+<tr><th>Aspect</th><th>Genetic algorithm</th><th>Ant colony optimization</th></tr>
+<tr><td>Inspiration</td><td>Biological evolution</td><td>Real ant foraging with pheromone</td></tr>
+<tr><td>Solution representation</td><td>Fixed-length chromosome</td><td>Path built step by step on a graph</td></tr>
+<tr><td>Memory of past solutions</td><td>Current population only</td><td>Shared pheromone matrix (collective memory)</td></tr>
+<tr><td>Main operators</td><td>Selection, crossover, mutation</td><td>Probabilistic construction, evaporation, reinforcement</td></tr>
+<tr><td>Typical use</td><td>General search and design, creative tasks</td><td>Routing and combinatorial problems such as TSP</td></tr>
+</table>
+<p><span class="src src-supp">Supplementary</span> The slides do not contain a direct comparison table. This one is our summary of the points they make.</p>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>GA pseudocode:</b> population ← random; repeat: evaluate, select parents, crossover, mutate, replace; until threshold or max generations.</li>
+<li><b>GA strengths:</b> general, handles complex fitness landscapes, no derivatives needed. <b>Weaknesses:</b> no convergence guarantee, parameter sensitive, can converge prematurely.</li>
+<li><b>ACO formulas:</b> transition probability and pheromone update above. Know what each symbol means.</li>
+<li><b>ACO strengths:</b> good for routing, parallel, adapts to changes. <b>Weaknesses:</b> many parameters; slow convergence on large instances.</li>
+</ul>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: two parents [1,2,3,4,5,6,7,8] and [8,7,6,5,4,3,2,1] with a cut after position 2. What is child 1?</summary>
+<p>Child 1 = [1,2] + [6,5,4,3,2,1] = [1,2,6,5,4,3,2,1]. Note that a repeated value is allowed for this 8-gene integer encoding, but it is not allowed for a permutation encoding such as TSP.</p></details>
+<details><summary>Test yourself: which individual in the GA slide population has the highest chance of being selected by roulette, and why?</summary>
+<p>A and B tie with fitness 4 each, so each has probability 4/13 ≈ 0.31. Higher fitness means a larger slice of the wheel, so they are the most likely parents.</p></details>
+
+<div class="quiz" data-quiz="s5"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Adversarial Search and Minimax | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">7. Adversarial Search and Minimax</h1>
+<p class="lead">Games where an opponent works against you. You search a game tree, assuming both players play their best moves. This chapter covers MAX and MIN, the minimax algorithm, static evaluation and the castle battle exercise from CS#8. Covers CS#8 (adversarial part).</p>
+<p><span class="src src-slide">CS#8 slides</span><span class="src src-supp">Supplementary where marked</span></p>
+
+<h2>Level 1: The big idea</h2>
+<p>Think of chess. You cannot plan by assuming your opponent makes random moves. You assume they will pick the move that is worst for you. So you choose the move whose worst-case outcome is best. That is minimax thinking: <b>maximise your guaranteed result when the opponent minimises it</b>.</p>
+
+<h2>Level 2: Setting up a game as search</h2>
+<ul>
+<li><b>Players:</b> MAX (you, trying to maximise the score) and MIN (the opponent, trying to minimise it).</li>
+<li><b>Nodes:</b> game positions. The root is the current position.</li>
+<li><b>Moves:</b> edges from a position to the positions it can reach.</li>
+<li><b>Terminal nodes:</b> wins, losses and draws, with a utility value.</li>
+</ul>
+<p>Players alternate turns, so the levels of the tree alternate between MAX nodes and MIN nodes.</p>
+
+<h2>Level 3: The minimax algorithm</h2>
+<p>Evaluate the tree bottom up:</p>
+<ol>
+<li>At a terminal node, the value is its utility.</li>
+<li>At a MAX node, the value is the <b>maximum</b> of its children's values.</li>
+<li>At a MIN node, the value is the <b>minimum</b> of its children's values.</li>
+<li>The root value is the best guaranteed outcome for MAX. The move leading to that child is the choice.</li>
+</ol>
+<div class="math">MINIMAX(n) = utility(n) if n is terminal; max over children if n is MAX; min over children if n is MIN</div>
+<div class="callout remember"><b class="t">Remember this</b>Max at MAX nodes, min at MIN nodes, and the root is always MAX for the player to move. Students lose marks by taking the wrong operation at a level.</div>
+
+<h2>Level 3: Properties of minimax</h2>
+<ul>
+<li><b>Complete</b> for finite trees.</li>
+<li><b>Optimal</b> against an optimal opponent.</li>
+<li><b>Time:</b> O(b<sup>m</sup>), where b is the branching factor and m the maximum depth.</li>
+<li><b>Space:</b> O(bm) when the tree is explored depth-first.</li>
+</ul>
+<p class="muted">Complexity expressions in the course slides should be checked against your lecture notes before the exam; the forms above are the standard textbook ones.</p>
+
+<h2>Level 4: Worked example, the slide tree</h2>
+<p>Tree: root MAX with children X and Y. X is a MIN node over two MAX nodes with leaves [-1, 8] and [-3, -1]. Y is a MIN node over two MAX nodes with leaves [2, 1] and [-3, 4].</p>
+<table>
+<tr><th>Node</th><th>Children values</th><th>Value</th></tr>
+<tr><td>MAX node [-1, 8]</td><td>-1, 8</td><td>8</td></tr>
+<tr><td>MAX node [-3, -1]</td><td>-3, -1</td><td>-1</td></tr>
+<tr><td>X (MIN)</td><td>8, -1</td><td>-1</td></tr>
+<tr><td>MAX node [2, 1]</td><td>2, 1</td><td>2</td></tr>
+<tr><td>MAX node [-3, 4]</td><td>-3, 4</td><td>4</td></tr>
+<tr><td>Y (MIN)</td><td>2, 4</td><td>2</td></tr>
+<tr><td>Root (MAX)</td><td>X = -1, Y = 2</td><td><b>2</b>, via Y</td></tr>
+</table>
+<p>Result: the root value is 2 and MAX should move to Y. This matches the slide answer.</p>
+
+<h2>Level 4: Worked example, the castle battle (CS#8 exercise)</h2>
+<p>MAX chooses a gate (Left, Main or Right). Then MIN chooses which defender attacks, which gives a leaf. Each leaf is scored with the slide formula:</p>
+<div class="math">Evaluation = 2·SA + 3·GD + 2·Safety + 4·Supply</div>
+<table>
+<tr><th>Gate</th><th>MIN's options (leaves)</th><th>MIN picks (min)</th></tr>
+<tr><td>Left</td><td>L1 = 17, L2 = 18</td><td>17</td></tr>
+<tr><td>Main</td><td>M1 = 18, M2 = 21</td><td>18</td></tr>
+<tr><td>Right</td><td>R1 = 18, R2 = 19</td><td>18</td></tr>
+</table>
+<p>MAX picks the gate with the largest of these: max(17, 18, 18) = 18. <b>Main and Right tie at 18</b>, so both are optimal under minimax. Left is worse.</p>
+<div class="callout mistake"><b class="t">Common mistake</b>Writing the answer as 21 or 17 by picking the wrong operation. Minimum is the first step inside each gate (MIN's choice), and maximum is the second step over gates (MAX's choice).</div>
+
+<h2>Level 4: Static evaluation and depth limits</h2>
+<p>Real games are too big to search to the end. Stop at a fixed depth and use a <b>static evaluation function</b> to estimate the value of the non-terminal position. A good evaluation function:</p>
+<ul>
+<li>Agrees with the utility at terminal states.</li>
+<li>Is fast to compute.</li>
+<li>Reflects the real chances of winning from that position.</li>
+</ul>
+<p>The castle formula above is an example: it combines several weighted features of a position into one number. The weights (2, 3, 2, 4) are given on the slide; the course does not ask you to justify them. <span class="src src-supp">Supplementary: depth-limited minimax is a standard technique; the slides name the static evaluation idea.</span></p>
+
+<h2>Level 5: Exam-ready notes</h2>
+<ul>
+<li><b>Define:</b> MAX, MIN, terminal node, utility, static evaluation, branching factor.</li>
+<li><b>Show work:</b> write the value at every internal node, labelled MAX or MIN. Marks are given for intermediate values.</li>
+<li><b>State the answer:</b> the root value and the move (which child) that achieves it. Mention ties explicitly.</li>
+<li><b>Limitation:</b> minimax explores the whole tree to the depth reached, so it is expensive. Alpha-beta (Chapter 8) fixes this without changing the answer.</li>
+</ul>
+<div class="callout tip"><b class="t">Exam tip</b>When asked for the best move, do not stop at the root value. Name the child that gives it, and say if another child also gives the same value.</div>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: in the slide tree, why does the MIN node X give -1 and not 8?</summary>
+<p>X is a MIN node, so it takes the minimum of its children. Its children are 8 and -1, and the minimum is -1.</p></details>
+<details><summary>Test yourself: why can a tie at the root matter for an exam answer?</summary>
+<p>If two moves give the same minimax value, both are optimal. The question may ask for all optimal moves, so you must name every child with that value.</p></details>
+
+<div class="lab" data-lab="minimax"></div>
+<div class="quiz" data-quiz="s7"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

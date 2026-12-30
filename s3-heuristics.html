@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Heuristic Functions and Learning Heuristics | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">3. Heuristic Functions and Learning Heuristics</h1>
+<p class="lead">How good heuristics are designed, what admissible and consistent mean in practice, why relaxed problems give admissible heuristics, and how heuristics can be learned from data. Covers CS#3 and CS#4.</p>
+<p><span class="src src-slide">CS#3 slides</span><span class="src src-slide">CS#4 slides</span><span class="src src-supp">Supplementary where marked</span></p>
+
+<h2>Level 1: The big idea</h2>
+<p>People rarely search blindly. When you look for a shop in a new city, you walk in the direction that looks closest. A <b>heuristic</b> is that educated guess: a cheap estimate of how far a state is from the goal. A good heuristic points the search in the right direction without ever lying so much that the answer becomes wrong.</p>
+<p>The slides summarise this as "a practical rule of thumb or educated guess that estimates the cost from current state to the goal". The word comes from Greek <i>heuriskein</i>, "to find".</p>
+
+<h2>Level 2: Everyday examples</h2>
+<ul>
+<li><b>Maps:</b> straight-line distance to the destination estimates how far a road route still has to go.</li>
+<li><b>Chess:</b> an evaluation of material, king safety and board control estimates how good a position is.</li>
+<li><b>Doctors:</b> symptoms suggest a likely diagnosis before every test is run.</li>
+<li><b>Robots:</b> distance to the target estimates how far the arm still needs to move.</li>
+</ul>
+<div class="explain-again"><button>Explain again (simpler)</button>
+<div class="simple">A heuristic is a guess that is never allowed to be too optimistic in a dangerous way. If your guess says "about 10 minutes" but it really takes 60, you might skip the right road. The rule is: guess low or on time, never wildly high, and the search still finds the best route.</div></div>
+
+<h2>Level 3: Admissibility and consistency</h2>
+<p>Let h*(n) be the true cost from n to the goal.</p>
+<table>
+<tr><th>Property</th><th>Definition</th><th>Consequence</th></tr>
+<tr><td>Admissible (optimistic)</td><td>0 ≤ h(n) ≤ h*(n) for every n</td><td>A* using tree search returns an optimal solution</td></tr>
+<tr><td>Consistent (monotone)</td><td>h(n) ≤ c(n, a, n') + h(n') for every legal action a from n to n'</td><td>f is non-decreasing along any path; A* with graph search is optimal; every consistent heuristic is admissible when h(goal) = 0</td></tr>
+<tr><td>Inaccurate / inadmissible</td><td>Sometimes h(n) &gt; h*(n)</td><td>May be faster, but can lose optimality</td></tr>
+</table>
+<p>The slides summarise: a good heuristic is <b>admissible</b> (never overestimates), <b>consistent</b> (triangle inequality across neighbours) and <b>informative</b> (close to the true cost). For two admissible heuristics, h₂ is better than h₁ when h₂(n) ≥ h₁(n) for all n.</p>
+<p>Consistency is hard to see from numbers alone, so check every arc: for each edge (i, j), confirm h(i) ≤ c(i, j) + h(j). The CS#3 slide example does this arc by arc and finds one violation, arc 5 → 1, where h(5) = 190 but c + h(1) = 155. So that heuristic is not consistent, which is a useful exam case to remember.</p>
+
+<h3>Good versus poor heuristics (slide table)</h3>
+<table>
+<tr><th>Heuristic type</th><th>Effect on A*</th></tr>
+<tr><td>h(n) = 0</td><td>Optimal, but slow. Same as uniform cost search</td></tr>
+<tr><td>Admissible but weak</td><td>Optimal, but may explore many nodes</td></tr>
+<tr><td>Admissible and informative</td><td>Optimal and efficient</td></tr>
+<tr><td>Overestimating</td><td>May be faster, but can lose optimality</td></tr>
+<tr><td>Inconsistent</td><td>May need re-opening nodes to keep optimality</td></tr>
+</table>
+
+<h2>Level 3: Heuristic accuracy and algorithm performance</h2>
+<p>The quality of a heuristic shows up as fewer expanded nodes. The <b>effective branching factor</b> b* summarises this for one run. If the algorithm generates N nodes and the solution is at depth d:</p>
+<div class="math">N + 1 = 1 + b* + (b*)² + (b*)³ + … + (b*)^d</div>
+<p>A value of b* close to 1 means the heuristic is guiding the search very well; a value close to the true branching factor means it is not helping. <span class="src src-supp">Worked example (ours)</span> If A* generates N = 52 nodes with solution depth d = 5, then 53 = 1 + b* + … + (b*)⁵. Trying b* = 1.92 gives about 53.4, so b* ≈ 1.92. Comparing this with a second heuristic on the same problem tells you which one is more informed.</p>
+<p>The slides also give the extremes: a perfect heuristic takes about O(d) work, a zero heuristic takes O(b^d).</p>
+
+<h2>Level 4: Visual comparison</h2>
+<p>The A* lab in Chapter 2 shows the effect of changing h: with the Romania table, A* expands 5 nodes, while Greedy expands 3 and returns a worse path. Try reading the lab output alongside this table.</p>
+
+<h2>Level 5: Worked example, the 8-puzzle heuristics</h2>
+<p>The slides ask for two admissible heuristics for the 8-puzzle: <b>h1 = number of misplaced tiles</b> and <b>h2 = sum of Manhattan distances</b> of each tile from its goal square. Our worked example uses the slide start state and the goal with the blank at the top-left (goal: blank, 1, 2 / 3, 4, 5 / 6, 7, 8).</p>
+<pre><code>Start:  1 7 6        Goal:  _ 1 2
+        4 8 5               3 4 5
+        _ 2 3               6 7 8</code></pre>
+<p><span class="src src-supp">Computed by us for this worked example</span></p>
+<table>
+<tr><th>Tile</th><th>Current position (row, col)</th><th>Goal position (row, col)</th><th>Manhattan distance</th><th>Misplaced?</th></tr>
+<tr><td>1</td><td>(0,0)</td><td>(0,1)</td><td>1</td><td>yes</td></tr>
+<tr><td>2</td><td>(2,1)</td><td>(0,2)</td><td>3</td><td>yes</td></tr>
+<tr><td>3</td><td>(2,2)</td><td>(1,0)</td><td>3</td><td>yes</td></tr>
+<tr><td>4</td><td>(1,0)</td><td>(1,1)</td><td>1</td><td>yes</td></tr>
+<tr><td>5</td><td>(1,2)</td><td>(1,2)</td><td>0</td><td>no</td></tr>
+<tr><td>6</td><td>(0,2)</td><td>(2,0)</td><td>4</td><td>yes</td></tr>
+<tr><td>7</td><td>(0,1)</td><td>(2,1)</td><td>2</td><td>yes</td></tr>
+<tr><td>8</td><td>(1,1)</td><td>(2,2)</td><td>2</td><td>yes</td></tr>
+</table>
+<div class="math">h1(start) = 7 (misplaced tiles)<br>h2(start) = 1 + 3 + 3 + 1 + 0 + 4 + 2 + 2 = 16 (Manhattan)<br>h2 ≥ h1 everywhere, so h2 is the more informed admissible heuristic.</div>
+<p>Why both are admissible: each move slides one tile into the blank by one square, so a tile needs at least Manhattan-distance moves to reach its goal (h2), and each misplaced tile needs at least one move (h1 ≤ h2). Relaxing the rule "tiles can only slide into the blank" gives exactly these lower bounds.</p>
+
+<h2>Level 3: Designing heuristics from relaxed problems</h2>
+<p>A <b>relaxed problem</b> removes some constraints from the original, making it easier. The optimal cost of the relaxed problem is a lower bound on the original cost, so it is an <b>admissible heuristic</b>.</p>
+<table>
+<tr><th>Original problem</th><th>Relaxation</th><th>Resulting heuristic</th></tr>
+<tr><td>8-puzzle: tiles slide into the blank</td><td>Tiles can jump anywhere</td><td>Number of misplaced tiles (h1)</td></tr>
+<tr><td>8-puzzle</td><td>Each tile may move through others to any adjacent square</td><td>Manhattan distance (h2)</td></tr>
+<tr><td>Route finding on roads</td><td>Roads become straight lines</td><td>Straight-line distance</td></tr>
+</table>
+<p>The slides ask students to construct heuristics this way for a warehouse robot with locked doors and packages. Relaxing the locked-door rule gives an easier problem whose cost is still a lower bound. Ignoring the collection order gives the shortest distance to the exit.</p>
+<div class="callout idea"><b class="t">Why this works</b>Removing constraints can only make the optimal cost smaller or equal. So a cost that is always an underestimate can never mislead A* into skipping the optimal path.</div>
+
+<h2>Level 3: Pattern databases</h2>
+<p>A <b>pattern database</b> (PDB) solves a small part of the puzzle exactly, for example the positions of tiles 1 to 4 only. It stores the exact cost for every pattern in a lookup table. During search, the stored cost for the current pattern is the heuristic. Because it is an exact cost for a relaxed problem (other tiles ignored), it is admissible. PDBs can be much stronger than Manhattan distance for the same memory budget.</p>
+<p><span class="src src-supp">Supplementary note</span>The slides mention PDBs in one place without a numeric example. Build a small one by hand for one tile to practise.</p>
+
+<h2>Level 3: Heuristics from experience</h2>
+<p>Instead of designing a heuristic by hand, an agent can learn one from solved problems.</p>
+<ul>
+<li><b>Metalevel learning:</b> the agent looks at paths it took and learns to avoid dead ends.</li>
+<li><b>Feature learning:</b> solve thousands of random puzzles, notice that features such as the number of out-of-place tiles predict cost, and combine them into a formula.</li>
+<li><b>Pattern databases</b> are a precomputed form of this idea.</li>
+</ul>
+
+<h2>Level 3: Use case, learning heuristics with supervised learning</h2>
+<p>The reference paper on the CS#4 slides trains a neural network to predict the remaining cost of a state, and then uses it inside A* or greedy best-first search. The grid domains are Sokoban, maze with teleports, and the sliding tile puzzle, which all fit a 2-D grid well.</p>
+<div class="math">h(s, θ) = predicted cost of state s, with network parameters θ<br>A*: f(n) = g(n) + h(s, θ)<br>GBFS: f(n) = h(s, θ)</div>
+<p>On the slides, the network has 7 convolution layers, 4 CoAt (convolution + attention) blocks, mean pooling, and a fully connected layer producing one scalar. Training is supervised: the targets are exact costs from solved instances.</p>
+<div class="callout tip"><b class="t">Exam tip</b>A learned heuristic is usually not guaranteed admissible. If it can overestimate, A* loses its optimality guarantee, which is exactly the trade-off the slides describe. Say this explicitly in long answers.</div>
+<p>Modern link: the same pattern (learn a value estimate, then use it to guide search) appears in game-playing systems that evaluate positions with neural networks, and in later chapters on Monte Carlo methods.</p>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>Definitions:</b> heuristic, admissible, consistent, informative, relaxed problem, pattern database, effective branching factor.</li>
+<li><b>Formulas:</b> consistency h(n) ≤ c(n,a,n') + h(n'); EBF equation above.</li>
+<li><b>Key claims to justify:</b> relaxed-problem costs are admissible (they are lower bounds); consistency implies admissibility when h(goal) = 0.</li>
+<li><b>Comparisons:</b> admissible versus consistent versus inaccurate heuristics (slide table); h₁ versus h₂ (dominance).</li>
+</ul>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: is h(n) = 2 × (straight-line distance) admissible?</summary>
+<p>Usually no. The straight-line distance is a lower bound on the road distance, so doubling it can exceed the true cost. A* could then return a suboptimal path.</p></details>
+<details><summary>Test yourself: for the 8-puzzle start above, why is h2 = 16 at most h* (the true optimal number of moves)?</summary>
+<p>Each move changes one tile's distance from goal by at most one, and each tile must travel at least its Manhattan distance, so the sum over tiles is a lower bound on total moves. Hence h2(start) = 16 ≤ h*(start).</p></details>
+
+<div class="quiz" data-quiz="s3"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

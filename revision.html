@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Revision | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">Quick Revision</h1>
+<p class="lead">One card per chapter. Read the card, then close it and say the key points aloud. If you cannot, open the chapter.</p>
+
+<div class="card"><h3>1. Foundations and agents</h3>
+<ul>
+<li>Agent = perceives and acts. Rational = maximises expected performance.</li>
+<li>PEAS: Performance, Environment, Actuators, Sensors.</li>
+<li>Five agent architectures: simple reflex, model-based, goal-based, utility-based, learning.</li>
+</ul></div>
+
+<div class="card"><h3>2. Informed search</h3>
+<ul>
+<li>Formulate: states, actions, transition model, goal test, path cost.</li>
+<li>GBFS uses f = h. A* uses f = g + h.</li>
+<li>A* is optimal with an admissible heuristic in tree search; consistency adds efficiency in graph search.</li>
+</ul></div>
+
+<div class="card"><h3>3. Heuristics</h3>
+<ul>
+<li>Admissible: h ≤ true cost. Consistent: h(n) ≤ c + h(n′).</li>
+<li>Relaxed problems, pattern databases, and learned heuristics give admissible heuristics.</li>
+<li>Effective branching factor measures how good a heuristic is.</li>
+</ul></div>
+
+<div class="card"><h3>4. Local search</h3>
+<ul>
+<li>Hill climbing: greedy improvement. Problems: local maxima, plateaus, ridges.</li>
+<li>Random restart and stochastic variants reduce getting stuck.</li>
+<li>Local beam keeps k states and chooses the best successors among all of them.</li>
+</ul></div>
+
+<div class="card"><h3>5. GA and ACO</h3>
+<ul>
+<li>GA loop: selection, crossover, mutation, replacement. Elitism keeps the best.</li>
+<li>ACO: ants build tours; pheromone evaporates and is deposited on good tours.</li>
+<li>Exploration versus exploitation is the core trade-off in both.</li>
+</ul></div>
+
+<div class="card"><h3>6. NAS and neuro-evolution</h3>
+<ul>
+<li>NEAT: evolve neurons with innovation numbers and speciation.</li>
+<li>DeepNEAT: nodes are layers, but no reuse.</li>
+<li>CoDeepNEAT: blueprints of module placeholders plus co-evolved reusable modules.</li>
+</ul></div>
+
+<div class="card"><h3>7. Minimax</h3>
+<ul>
+<li>MAX maximises, MIN minimises, the root is MAX.</li>
+<li>Static evaluation lets you stop at a depth limit.</li>
+<li>Castle battle: MIN first inside each gate, MAX over gates. Result 18.</li>
+</ul></div>
+
+<div class="card"><h3>8. Alpha-beta and MCTS</h3>
+<ul>
+<li>Alpha-beta gives the same answer as minimax. Move ordering improves pruning.</li>
+<li>MCTS: selection, expansion, simulation, backpropagation.</li>
+<li>UCB1 balances win rate against rarely visited children (supplementary formula).</li>
+</ul></div>
+
+<p><button id="complete-btn">Mark page complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

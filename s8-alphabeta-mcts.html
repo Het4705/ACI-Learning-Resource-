@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Alpha-Beta Pruning and Monte Carlo Tree Search | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">8. Alpha-Beta Pruning and Monte Carlo Tree Search</h1>
+<p class="lead">Two ways to make game search practical. Alpha-beta pruning gives the same answer as minimax while skipping branches that cannot matter. Monte Carlo Tree Search (MCTS) estimates values by random playouts when no good evaluation function exists. Covers CS#8.</p>
+<p><span class="src src-slide">CS#8 slides</span><span class="src src-supp">Supplementary where marked</span></p>
+<div class="callout mistake"><b class="t">Slide gap</b>The CS#8 MCTS slide describes the UCB selection rule only in words. The UCB1 formula below is supplementary, not from the slides.</div>
+
+<h2>Level 1: The big idea</h2>
+<p>Alpha-beta is minimax with a shortcut. If you already know a move is worse than one you have found, you do not need to check its remaining branches. MCTS is different: when the tree is too big, it plays many random games from a position and uses the results to decide where to look next.</p>
+
+<h2>Level 3: Alpha-beta pruning</h2>
+<p>Keep two bounds while searching depth-first:</p>
+<ul>
+<li><b>α (alpha):</b> the best value MAX is already guaranteed. Lower bound for MAX.</li>
+<li><b>β (beta):</b> the best value MIN is already guaranteed. Upper bound for MIN.</li>
+</ul>
+<p>Rules:</p>
+<ul>
+<li>At a MIN node, if its value drops to α or below, stop exploring its other children. MAX would never choose this branch. This is an <b>α-cutoff</b>.</li>
+<li>At a MAX node, if its value rises to β or above, stop. MIN would never allow this. This is a <b>β-cutoff</b>.</li>
+</ul>
+<div class="callout remember"><b class="t">Remember this</b>Alpha-beta always returns the same root value as minimax. It only saves work. If your answer changes, you have made an error.</div>
+
+<h2>Level 4: Worked example, pruning on [[3,5],[2,9]]</h2>
+<p>Root MAX with two MIN children: A = [3, 5] and B = [2, 9].</p>
+<table>
+<tr><th>Step</th><th>Action</th><th>α, β</th></tr>
+<tr><td>1</td><td>Explore A. Leaves 3, 5. MIN value of A = 3</td><td>α = 3 (MAX has 3 guaranteed)</td></tr>
+<tr><td>2</td><td>Explore B. First leaf is 2. MIN value of B is at most 2</td><td>2 ≤ α = 3</td></tr>
+<tr><td>3</td><td>Leaf 9 is not examined. B can never beat α, so prune it</td><td>Pruned</td></tr>
+<tr><td>4</td><td>Root value = max(3, 2) = 3</td><td>Same as plain minimax</td></tr>
+</table>
+<p>Only 4 of the 5 leaves are visited. Result is unchanged.</p>
+
+<h2>Level 4: Worked example, the slide tree</h2>
+<p>Apply the same tree from Chapter 7: X = [[-1, 8], [-3, -1]] and Y = [[2, 1], [-3, 4]]. Explore X first. Its value is -1, so α = -1 at the root. In Y, the first MAX child [2, 1] gives 2. Since 2 is above α, continue. The second MAX child [-3, 4] gives 4 at its leaves but the MIN value of Y is 2, which is above α. The root value is 2 via Y, the same as minimax.</p>
+<div class="callout mistake"><b class="t">Common mistake</b>Pruning too early by comparing against the wrong bound. α is checked at MIN nodes and β at MAX nodes. Mixing them up gives wrong cutoffs.</div>
+
+<h2>Level3: Move ordering</h2>
+<p>Alpha-beta saves the most work when good moves are searched first, because early strong bounds cause more cutoffs. Move ordering means trying the most promising moves first, for example using a cheap evaluation to sort the children. <span class="src src-supp">Supplementary: the slides do not develop move ordering; this is the standard technique.</span></p>
+
+<h2>Level 3: Monte Carlo Tree Search (MCTS)</h2>
+<p>MCTS builds the tree gradually and estimates values from random games instead of a hand-made evaluation. Each iteration has four steps:</p>
+<ol>
+<li><b>Selection:</b> from the root, go down the tree by choosing the child with the best selection score.</li>
+<li><b>Expansion:</b> add one new child to the tree.</li>
+<li><b>Simulation (playout):</b> play random moves from that child until the game ends.</li>
+<li><b>Backpropagation:</b> update the win counts and visit counts on the path back to the root.</li>
+</ol>
+<p>After many iterations, play the move whose child was visited most often.</p>
+
+<h3>Selection: UCB1 (supplementary)</h3>
+<p>The CS#8 slide describes the trade-off in words: prefer children with good win rates (exploitation), but also try children visited rarely (exploration). The standard formula, which the slides do not give, is:</p>
+<div class="math">UCB1 = wins / visits + c · √( ln(parent visits) / visits ), with c = √2 commonly used</div>
+<p>The first term is exploitation. The second term is larger for rarely visited children, which encourages exploration. Unvisited children are tried first.</p>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>Alpha-beta:</b> define α and β, state the two cutoff rules, and always show the pruned branch explicitly.</li>
+<li><b>Best case:</b> with perfect move ordering alpha-beta examines roughly the square root of the nodes minimax would examine. <span class="src src-supp">Standard textbook result, not in the slides.</span></li>
+<li><b>MCTS:</b> name the four steps in order. Explain why it does not need a static evaluation function.</li>
+<li><b>Limitation:</b> MCTS quality depends on how many playouts it can afford.</li>
+</ul>
+<div class="callout tip"><b class="t">Exam tip</b>For "explain why alpha-beta gives the same answer as minimax", state that pruning only removes branches that cannot change the root value. Then point to the cutoff condition that proves it.</div>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: in [[3,5],[2,9]], why is leaf 9 pruned?</summary>
+<p>After the first MIN child gives α = 3, the second MIN child already has a leaf 2 that is at most 2. MIN can only make it smaller, which MAX would never choose, so the remaining leaf cannot change the root value.</p></details>
+<details><summary>Test yourself: which MCTS step adds new information to the tree?</summary>
+<p>Expansion adds a new node, and simulation (the random playout) gives the new information that backpropagation then stores.</p></details>
+
+<div class="lab" data-lab="alphabeta"></div>
+<div class="lab" data-lab="mcts"></div>
+<div class="quiz" data-quiz="s8"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

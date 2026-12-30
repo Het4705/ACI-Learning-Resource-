@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Problem-Solving Agents and Search | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">2. Problem-Solving Agents and Search</h1>
+<p class="lead">How an agent turns a goal into a path to follow, why blind search is slow, and how A* uses a heuristic to find the cheapest path. Covers CS#2 and CS#3.</p>
+<p><span class="src src-slide">CS#2 slides</span><span class="src src-slide">CS#3 slides</span><span class="src src-supp">Supplementary where marked</span></p>
+
+<h2>Level 1: The big idea</h2>
+<p>You are in Arad and want to reach Bucharest. Without a map you could try every road in turn. That is an <b>uninformed</b> search: systematic but blind. If you know roughly where Bucharest is, you can prefer roads that point towards it. That is an <b>informed</b> search, guided by a <b>heuristic</b> (a rule of thumb about remaining distance).</p>
+<p>A <b>problem-solving agent</b> works in three steps: <b>formulate</b> the problem (what are states, actions and the goal?), <b>search</b> for a sequence of actions that reaches the goal, then <b>execute</b> that sequence.</p>
+
+<h2>Level 2: Formulating a problem</h2>
+<p>Five components define a problem (slides, CS#2):</p>
+<ul>
+<li><b>Initial state</b>: where the agent starts, e.g. In(Arad).</li>
+<li><b>Actions</b>: ACTIONS(s), the legal actions in state s, e.g. Go(Sibiu), Go(Timisoara), Go(Zerind) from Arad.</li>
+<li><b>Transition model</b>: RESULT(s, a), the state after action a, e.g. RESULT(In(Arad), Go(Sibiu)) = In(Sibiu).</li>
+<li><b>Goal test</b>: is this state a goal? e.g. IsGoal(In(Bucharest)).</li>
+<li><b>Path cost</b>: a number for each path, usually the sum of step costs, e.g. 140 km for Arad → Sibiu.</li>
+</ul>
+<p>A <b>solution</b> is a sequence of actions from the initial state to a goal state. An <b>optimal solution</b> has the lowest path cost.</p>
+
+<h3>States versus nodes</h3>
+<p>A <b>state</b> is a configuration of the world. A <b>node</b> is a bookkeeping record in the search tree: n.STATE, n.PARENT, n.ACTION and n.PATH-COST, written g(n). Two nodes can hold the same state if it was reached by two different paths. The <b>frontier</b> is the set of nodes waiting to be expanded, stored in a FIFO queue (BFS), a LIFO stack (DFS) or a priority queue (cost or heuristic order).</p>
+
+<h3>Worked formulations from the slides</h3>
+<table>
+<tr><th>Problem</th><th>States</th><th>Actions</th><th>Goal test</th><th>Path cost</th><th>Size</th></tr>
+<tr><td>Vacuum world (2 squares)</td><td>Agent position + dirt in each square</td><td>Left, Right, Suck</td><td>All squares clean</td><td>1 per step</td><td>2 × 2² = 8 states</td></tr>
+<tr><td>8-puzzle</td><td>Arrangement of tiles 1–8 and the blank</td><td>Blank moves up, down, left or right</td><td>Matches goal layout</td><td>1 per move</td><td>9!/2 = 181,440 reachable states</td></tr>
+<tr><td>Romania route</td><td>City the agent is in</td><td>Drive to an adjacent city</td><td>Is the city Bucharest?</td><td>Road distance</td><td>About 20 cities on the slide map</td></tr>
+</table>
+
+<h3>Evaluating a search strategy</h3>
+<p>Four criteria: <b>completeness</b> (finds a solution if one exists), <b>time complexity</b> (nodes generated), <b>space complexity</b> (maximum nodes stored), and <b>optimality</b> (finds the least-cost solution). Complexity is in terms of <b>b</b> (maximum branching factor), <b>d</b> (depth of the shallowest goal) and <b>m</b> (maximum depth of the state space, may be infinite).</p>
+
+<h2>Level 2: Uninformed search (prerequisite recap)</h2>
+<p>The slides mark these as self-study prerequisites, but the syllabus topic "from uninformed to informed search" needs them, so they are summarised here.</p>
+<table>
+<tr><th>Algorithm</th><th>Expands</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr>
+<tr><td>BFS</td><td>Shallowest node first (queue)</td><td>Yes</td><td>Yes, if all step costs are equal</td><td>O(b^d)</td><td>O(b^d)</td></tr>
+<tr><td>Uniform cost (UCS)</td><td>Lowest g(n) first (priority queue)</td><td>Yes, if every step cost ≥ ε &gt; 0</td><td>Yes</td><td>O(b^(C*/ε))</td><td>same</td></tr>
+<tr><td>DFS</td><td>Deepest node first (stack)</td><td>No (infinite or looping spaces)</td><td>No</td><td>O(b^m)</td><td>O(bm)</td></tr>
+<tr><td>Iterative deepening (IDS)</td><td>Depth-limited DFS with limit 0, 1, 2, …</td><td>Yes</td><td>Yes, if step cost = 1</td><td>O(b^d)</td><td>O(bd)</td></tr>
+</table>
+<div class="explain-again"><button>Explain again (simpler)</button>
+<div class="simple">BFS checks every option at depth 1, then all at depth 2, and so on, so it finds the shortest route in steps but stores a lot. DFS dives down one path and backtracks, so it uses little memory but can get lost or choose a long route. UCS always grows the cheapest path so far, which is why it is optimal with costs.</div></div>
+
+<h2>Level 2: Informed search and heuristics</h2>
+<p>A <b>heuristic</b> h(n) estimates the cheapest cost from node n to a goal. For route finding, the straight-line distance to the goal is a common choice. Informed search "knows if one non-goal state is more promising than another".</p>
+<table>
+<tr><th></th><th>Greedy best-first search</th><th>A* search</th></tr>
+<tr><td>Evaluation f(n)</td><td>f(n) = h(n)</td><td>f(n) = g(n) + h(n)</td></tr>
+<tr><td>Uses past cost g?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Intuition</td><td>Always go towards the goal as the crow flies</td><td>Balance cost paid so far with estimated cost remaining</td></tr>
+<tr><td>Optimal?</td><td>No</td><td>Yes, with an admissible heuristic (tree search) or a consistent one (graph search)</td></tr>
+</table>
+<div class="math">g(n) = cost of the path from start to n<br>h(n) = estimated cost from n to the goal<br>f(n) = g(n) + h(n) = estimated cost of the cheapest path through n (A*)</div>
+<div class="callout"><b class="t">Notation check</b>The slides also use C* for the optimal solution cost. f(n) is the estimate for a path through n; the actual solution cost is C*.</div>
+
+<h2>Level 2: Interactive lab, GBFS and A* on the Romania map</h2>
+<p>Pick the algorithm, then step through it. The graph is the CS#3 Romania map with its straight-line heuristic table. Orange = node being expanded, blue = OPEN (frontier), green = CLOSED (expanded), red = final path. The step text shows why each node was chosen.</p>
+<div class="lab" data-lab="astar"></div>
+
+<h2>Level 3: University-level detail</h2>
+<h3>Algorithm A* (tree search, as on the slides)</h3>
+<ol>
+<li>Put the start node on OPEN with f = h(start).</li>
+<li>If OPEN is empty, report failure.</li>
+<li>Remove the node n with the lowest f(n) from OPEN.</li>
+<li>If n is a goal, return the path to n.</li>
+<li>Otherwise expand n: for each successor n' with step cost c, set g(n') = g(n) + c, f(n') = g(n') + h(n'), and add it to OPEN.</li>
+<li>Go to step 2.</li>
+</ol>
+<p>The slide version in CS#3 uses the same logic. Graph search adds a CLOSED list so no state is expanded twice.</p>
+<h3>Optimality of A*</h3>
+<p>Two properties of h matter.</p>
+<ul>
+<li><b>Admissible</b>: 0 ≤ h(n) ≤ h*(n), where h*(n) is the true cost from n to the goal. It never overestimates.</li>
+<li><b>Consistent (monotone)</b>: h(n) ≤ c(n, a, n') + h(n') for every successor n'. Every consistent heuristic is admissible when h(goal) = 0. The reverse does not hold.</li>
+</ul>
+<p><b>Argument (standard textbook proof, supplementary to the slides):</b> suppose A* returns a suboptimal goal G2 with g(G2) &gt; C*. Take any node n on an optimal path that is still on OPEN. Because h is admissible, f(n) = g(n) + h(n) ≤ g(n) + h*(n) = C*. So f(n) ≤ C* &lt; f(G2), and A* would have expanded n before G2, which is a contradiction.</p>
+<p>With a consistent heuristic, f never decreases along a path, so the first time a node is expanded its g is already optimal. That makes graph search safe too.</p>
+<div class="callout mistake"><b class="t">Common mistake</b>"A* is optimal" is only true when h is admissible. A heuristic that overestimates (for example, 2 × straight-line distance) can make A* return a costlier path while looking faster.</div>
+
+<h3>Why the heuristic matters</h3>
+<ul>
+<li>h(n) = 0 makes A* behave exactly like uniform cost search (proved by f = g).</li>
+<li>A larger admissible heuristic that is still a lower bound is "more informed" and usually expands fewer nodes.</li>
+<li>Greedy best-first is fast, but it ignores g, so it can take a costlier route. In the Romania example below it returns cost 450 against the optimal 418.</li>
+</ul>
+
+<h2>Level 5: Worked example, A* from Arad to Bucharest</h2>
+<p>Notation: g from Arad, h from the straight-line table (Bucharest = 0), f = g + h. The slide map and table are the same as in the lab.</p>
+<table>
+<tr><th>Step</th><th>Expand</th><th>Why (lowest f on OPEN)</th><th>Generated / updated (g, h, f)</th></tr>
+<tr><td>0</td><td>Arad</td><td>Start: g = 0, h = 366, f = 366</td><td>Sibiu (140, 253, 393); Timisoara (118, 329, 447); Zerind (75, 374, 449)</td></tr>
+<tr><td>1</td><td>Sibiu</td><td>f = 393 is the lowest</td><td>Fagaras (239, 176, 415); Rimnicu (220, 193, 413); Oradea (291, 380, 671)</td></tr>
+<tr><td>2</td><td>Rimnicu</td><td>f = 413 is the lowest</td><td>Pitesti (317, 100, 417); Craiova (366, 160, 526)</td></tr>
+<tr><td>3</td><td>Fagaras</td><td>f = 415 is the lowest</td><td>Bucharest (450, 0, 450)</td></tr>
+<tr><td>4</td><td>Pitesti</td><td>f = 417 is the lowest</td><td>Bucharest improves to (418, 0, 418)</td></tr>
+<tr><td>5</td><td>Bucharest</td><td>f = 418 is the lowest, and it is the goal</td><td>Stop. Path Arad → Sibiu → Rimnicu → Pitesti → Bucharest, cost 418</td></tr>
+</table>
+<p>Greedy best-first from Arad, for comparison: it always takes the smallest h. Arad (366) → Sibiu (253) → Fagaras (176) → Bucharest (0). Cost = 140 + 99 + 211 = 450. It is faster to find but not optimal.</p>
+<p>Note on the lab: it reproduces this table exactly, since it runs the same rules.</p>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>Definitions to write:</b> state, node, frontier, g(n), h(n), f(n), admissible, consistent.</li>
+<li><b>Pseudocode:</b> A* as above; state the OPEN and CLOSED updates in your answer.</li>
+<li><b>Advantages of A*:</b> optimal with admissible h, expands fewer nodes than UCS when h is informative.</li>
+<li><b>Disadvantages:</b> memory grows exponentially with depth in the worst case; needs a good heuristic.</li>
+<li><b>Comparisons to draw:</b> GBFS (not optimal, uses h only) versus A* (optimal, uses g + h) versus UCS (uses g only).</li>
+<li><b>Likely questions:</b> trace A* or GBFS on a small graph; show OPEN/CLOSED after each step; check whether h is admissible or consistent; prove optimality.</li>
+</ul>
+<div class="callout tip"><b class="t">Exam tip</b>When tracing, write each expansion as a table row with OPEN (name, g, h, f) and CLOSED. Mark ties clearly and state your tie-break rule. The sample paper asks for "first 3 CLOSED list updates" on an IDA* trace, so show the CLOSED list after each step.</div>
+
+<h2>Level 6: Consistency and f along a path</h2>
+<div class="math">If h is consistent: f(n') = g(n) + c(n,n') + h(n') ≥ g(n) + h(n) = f(n)</div>
+<p>So f is non-decreasing along any path, the contours of f grow outward from the start, and each node expanded first has its optimal g.</p>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: a 3-node chain S → A (cost 2) → G (cost 3). h(S)=6, h(A)=2, h(G)=0. Is h admissible? Is it consistent?</summary>
+<p>True costs: h*(S)=5, h*(A)=3, h*(G)=0. Admissible: h(S)=6 &gt; 5, so <b>not admissible</b>, and therefore not consistent either. A* could then return a suboptimal path if another path exists.</p></details>
+<details><summary>Test yourself: what is f(A) and when is A expanded in A*?</summary>
+<p>f(A) = g(A) + h(A) = 2 + 2 = 4. It is expanded when it has the lowest f on OPEN, which is before any node with f &gt; 4.</p></details>
+
+<div class="quiz" data-quiz="s2"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

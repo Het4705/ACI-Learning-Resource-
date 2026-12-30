@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Visual Lab | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">Algorithm Visual Lab</h1>
+<p class="lead">Every algorithm on one page. Step through each one, change the options, and watch the state change. Each lab also appears inside its chapter; use this page for practice across all of them.</p>
+<div class="callout idea"><b class="t">How the labs are built</b>The labs are written for this site, based on the worked examples in the chapters. They are supplementary teaching tools, not from the course materials. Their values match the hand-checked examples in each chapter.</div>
+
+<h2>A* and greedy best-first on the Romania map</h2>
+<p>Switch between GBFS and A*. Compare the paths they return.</p>
+<div class="lab" data-lab="astar"></div>
+
+<h2>Hill climbing, random restart and local beam</h2>
+<p>A 1-D landscape with a peak and a plateau. Compare a single start with restarts and with beam search.</p>
+<div class="lab" data-lab="hill"></div>
+
+<h2>Minimax</h2>
+<div class="lab" data-lab="minimax"></div>
+
+<h2>Alpha-beta pruning</h2>
+<div class="lab" data-lab="alphabeta"></div>
+
+<h2>Genetic algorithm (4-queens)</h2>
+<div class="lab" data-lab="ga"></div>
+
+<h2>Ant colony optimisation (5-city TSP)</h2>
+<div class="lab" data-lab="aco"></div>
+
+<h2>Monte Carlo tree search</h2>
+<div class="lab" data-lab="mcts"></div>
+
+<p><button id="complete-btn">Mark page complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Local Search and Optimization | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">4. Local Search and Optimization</h1>
+<p class="lead">When only the final state matters, not the path, we can improve one state step by step. This chapter covers hill climbing and its failures, local beam search, and online search agents. Covers CS#4, CS#5 and CS#6 (with Lab Session 2).</p>
+<p><span class="src src-slide">CS#4 slides</span><span class="src src-slide">CS#5 slides</span><span class="src src-slide">CS#6 slides</span><span class="src src-slide">Lab Session 2</span><span class="src src-supp">Supplementary where marked</span></p>
+
+<h2>Level 1: The big idea</h2>
+<p>Imagine you are placed somewhere on a hilly field in fog and want the highest point. You cannot see the whole map, but you can feel which way is uphill from where you stand. Walk uphill until every direction goes down. That is <b>hill climbing</b>. You only ever keep one position and only move to neighbours.</p>
+<p>Earlier chapters searched for a <b>path</b> to a goal. Here, the goal state itself is the answer. The n-queens problem is an example: we do not care how we reach a safe placement, only that the final placement has no attacking queens.</p>
+
+<h2>Level 2: Optimization and the difference between path and state</h2>
+<ul>
+<li><b>Path problems</b> (Chapters 2 and 3): the sequence of actions is the solution.</li>
+<li><b>State problems</b> (this chapter): the state is the solution. The path is irrelevant.</li>
+<li><b>Optimization problems</b>: every state has an objective (fitness) value. The goal is the state with the maximum (or minimum) value. The slides call this "pure optimization".</li>
+</ul>
+<p>Real applications: hyperparameter tuning in machine learning, feature selection, robot path planning, scheduling and timetabling, and VLSI chip design.</p>
+<p>Local search keeps <b>a single current state</b>, moves only to <b>neighbouring states</b>, and ignores the paths. It uses very little memory and works in huge or continuous state spaces.</p>
+
+<div class="explain-again"><button>Explain again (simpler)</button>
+<div class="simple">Local search is like adjusting a recipe one ingredient at a time, keeping the change only when the dish tastes better. You never keep a list of all recipes you tried, so you use very little memory, but you can get stuck at a recipe that is "good enough" locally but not the best possible.</div></div>
+
+<h2>Level 2: Hill climbing, step by step</h2>
+<ol>
+<li>Start with a current state (often random).</li>
+<li>Generate its neighbours and evaluate each one's objective value.</li>
+<li>Move to the best neighbour if it is better than the current state.</li>
+<li>Stop when no neighbour is better. Otherwise repeat from step 2.</li>
+</ol>
+<p>The CS#4/CS#5 slides define termination as "no successor has a better fitness value". Lab Session 2 uses the same rule in pseudocode: <code>if neighbor.VALUE ≤ current.VALUE then return current</code>.</p>
+
+<h3>Variants on the slides</h3>
+<ul>
+<li><b>Hill climbing with random restart:</b> restart from a new random state after getting stuck. Stop after a set number k of restarts, or when the global optimum is found.</li>
+<li><b>Stochastic hill climbing:</b> choose the next successor at random with probability depending on its value (for the 4-queens slide, the probabilities are proportional to the number of non-conflicting pairs).</li>
+</ul>
+
+<h2>Level 3: Landscapes: local maxima, global maxima, plateaus and ridges</h2>
+<p>Picture the objective as a landscape. The highest point is the <b>global maximum</b>. A point higher than all its neighbours but not the highest overall is a <b>local maximum</b>. A flat area where neighbours have equal value is a <b>plateau</b>, and a narrow crest that is hard to climb one neighbour at a time is a <b>ridge</b>.</p>
+<p><span class="src src-supp">Supplementary</span> The slides name local and global maxima but do not define plateaus or ridges. The definitions above are standard textbook definitions, and the lab shows a plateau on a simple landscape.</p>
+<div class="callout mistake"><b class="t">Limitation</b>Basic hill climbing gets stuck at a local maximum even if a better global solution exists. On a plateau it may stop on a flat spot that is not a peak, because no neighbour is strictly better.</div>
+
+<h2>Level 4: Interactive lab, hill climbing and its failures</h2>
+<p>Choose a landscape and a method, and set the starting index. The orange dot is the current state. Try <b>Landscape: local maximum</b> starting at index 0: hill climbing ends at the local peak (value 6). Random restart from several starts finds the global peak (value 10). Then try the <b>plateau</b> landscape from index 0: the search stops on a flat spot.</p>
+<div class="lab" data-lab="hill"></div>
+
+<h2>Level 3: Local beam search</h2>
+<p>Hill climbing keeps one state. <b>Local beam search</b> keeps <b>k</b> states. Each step generates the successors of all k states and keeps the best k of them. Information is shared: a successful state pulls the others towards it. Compared with k independent hill climbs, beam search can abandon a poor branch early and reuse the better one.</p>
+<p>The CS#6 slides give the algorithm: initialise k random states, evaluate all successors, select the next k, and repeat until the goal is found. <b>Stochastic beam search</b> samples the next k states with probability depending on value instead of always taking the best k.</p>
+<p>The CS#5 exercise asks: with k = 3, current states S1 = 12, S2 = 15, S3 = 10, and successors A = 16, B = 11, C = 14, D = 18, E = 13, F = 17, maximising, which three form the next beam? Answer: D (18), F (17) and A (16). Check each candidate from all states together, not state by state.</p>
+
+<h2>Level 5: Worked example, 4-queens hill climbing (CS#5 slide)</h2>
+<p>State: queen in column i sits in row r(i). Objective h = number of <b>conflicting pairs</b> (lower is better). Start at [2, 4, 2, 2].</p>
+<table>
+<tr><th>Pair</th><th>Rows</th><th>Column gap</th><th>Attack?</th></tr>
+<tr><td>(1,2)</td><td>2, 4</td><td>1</td><td>no (row gap 2 ≠ 1)</td></tr>
+<tr><td>(1,3)</td><td>2, 2</td><td>2</td><td>yes (same row)</td></tr>
+<tr><td>(1,4)</td><td>2, 2</td><td>3</td><td>yes (same row)</td></tr>
+<tr><td>(2,3)</td><td>4, 2</td><td>1</td><td>no</td></tr>
+<tr><td>(2,4)</td><td>4, 2</td><td>2</td><td>yes (diagonal)</td></tr>
+<tr><td>(3,4)</td><td>2, 2</td><td>1</td><td>yes (same row)</td></tr>
+</table>
+<p>So h = 4, matching the slide. There are 4 queens × 3 other rows = <b>12 neighbours</b>, as the slide states. Two of them have h = 2: move queen 1 to row 1 to get [1, 4, 2, 2], or move queen 4 to row 3 to get [2, 4, 2, 3]. Hill climbing takes one of them, and the process repeats until h = 0 or no neighbour is better.</p>
+<p><span class="src src-supp">Lesson</span> That first move improves h from 4 to 2. Whether the search keeps improving to h = 0 depends on where it starts, which is why the slides add random restarts.</p>
+
+<h2>Level 3: Online search agents</h2>
+<p><b>Offline</b> search has a complete model of the problem before it acts: it plans the whole route and then executes it. <b>Online</b> search does not know the full environment in advance. It must act, observe the result, update its knowledge, and continue.</p>
+<ul>
+<li>It discovers the environment while moving through it.</li>
+<li>It may not know all states or action outcomes at the start.</li>
+<li>It must balance exploration (learning the map) against progress towards the goal.</li>
+<li>Planning and execution happen together.</li>
+</ul>
+<p>The slide example is a robot exploring an unfamiliar building: it cannot plan the full route in advance, so it moves, senses nearby paths, updates its map and chooses the next action. Online agents are useful when the environment is unknown, dynamic, or too large to model fully.</p>
+<p><span class="src src-supp">Supplementary</span> The slides describe online search conceptually. Algorithms such as LRTA* (learning real-time A*) are the standard formal version and are not required by the slides.</p>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>Hill climbing pseudocode:</b> current ← initial; loop: neighbour ← highest-valued successor; if neighbour.value ≤ current.value return current; current ← neighbour.</li>
+<li><b>Advantages:</b> little memory, works in large or continuous spaces, often finds reasonable solutions quickly.</li>
+<li><b>Disadvantages:</b> stuck at local maxima and plateaus; no guarantee of the global optimum; depends on the start state.</li>
+<li><b>Remedies:</b> random restarts, stochastic moves, sideways moves on plateaus, beam search, simulated annealing (supplementary, mentioned in the slides).</li>
+<li><b>Comparisons:</b> hill climbing (1 state, greedy) versus local beam (k states, shared) versus GA (population, recombination).</li>
+</ul>
+<div class="callout tip"><b class="t">Exam tip</b>When asked why hill climbing fails, draw a one-dimensional landscape with a local peak lower than the global peak, show the start on the slope, and mark where the search stops.</div>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: hill climbing on the landscape [1,2,3,4,5,6,5,4,3,2,3,4,5,6,7,8,9,10,9,8,7] starting at index 0. Where does it stop, and what is the value?</summary>
+<p>It climbs 0 → 5 and stops at index 5 with value 6, because both neighbours (5 at index 4 and 5 at index 6) are lower. The global maximum (value 10) is at index 17, so the answer is a local maximum.</p></details>
+<details><summary>Test yourself: why does local beam search with k = 3 differ from three independent random restarts?</summary>
+<p>Beam search chooses the best k of all successors together, so information flows between the k states. Independent restarts never share information.</p></details>
+
+<div class="quiz" data-quiz="s4"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

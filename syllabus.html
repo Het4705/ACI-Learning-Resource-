@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete Syllabus Coverage | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">Complete Syllabus Coverage</h1>
+<p class="lead">The EC2 (mid-semester) syllabus for ZG557, First Semester 2026-2027, mapped to the chapters on this site. The official syllabus says that topics from class slides, textbooks, reference books, webinars and research papers are all in the exam, so some topics below are supplemented beyond the slides.</p>
+<div class="callout idea"><b class="t">Source</b>Official syllabus sheet for EC2, ZG557. Topic titles below are taken from it. The "Where" column is this site's own mapping.</div>
+
+<table>
+<tr><th>Unit</th><th>Syllabus topic</th><th>Where on this site</th></tr>
+<tr><td>Intro</td><td>Acting and thinking humanly and rationally; foundations; modern AI overview; application domains</td><td>Chapter 1 (Turing test, four perspectives, application domains)</td></tr>
+<tr><td>1</td><td>Intelligent agents: agents and environments; rationality; nature of environments; structure of agents</td><td>Chapter 1 (PEAS, environment properties, five architectures)</td></tr>
+<tr><td>1</td><td>Problem-solving agent; problem formulation examples</td><td>Chapter 2 (problem formulation, states vs nodes)</td></tr>
+<tr><td>2</td><td>From uninformed to informed search</td><td>Chapter 2 (uninformed recap table)</td></tr>
+<tr><td>2</td><td>Notion of heuristics; greedy best-first search; A* search; optimality of A*</td><td>Chapter 2 (GBFS, A*, admissibility, optimality argument)</td></tr>
+<tr><td>3</td><td>Heuristic functions; heuristic accuracy and algorithm performance</td><td>Chapter 3 (admissible and consistent, effective branching factor)</td></tr>
+<tr><td>3</td><td>Admissible heuristics from relaxed problems, pattern databases and experience</td><td>Chapter 3 (relaxed problems, pattern databases, learned heuristics)</td></tr>
+<tr><td>3</td><td>Use case: learning heuristics using supervised learning</td><td>Chapter 3 (CNN use case)</td></tr>
+<tr><td>4</td><td>Local search algorithms and optimisation problems; hill climbing</td><td>Chapter 4 (hill climbing, random restart, hill lab)</td></tr>
+<tr><td>4</td><td>Local beam search; online search agents</td><td>Chapter 4 (local beam, online search)</td></tr>
+<tr><td>5</td><td>Genetic algorithm</td><td>Chapter 5 (GA loop, selection, crossover, mutation, GA lab)</td></tr>
+<tr><td>5</td><td>Ant colony optimisation</td><td>Chapter 5 (ACO, TSP worked example, ACO lab)</td></tr>
+<tr><td>6</td><td>Neural architecture search</td><td>Chapter 6 (NAS basics, search space terms are supplementary)</td></tr>
+<tr><td>6</td><td>Neuro-evolution; NEAT, DeepNEAT, CoDeepNEAT</td><td>Chapter 6 (comparison table, worked example)</td></tr>
+<tr><td>7</td><td>Adversarial search; searching to play games; minimax algorithm; static evaluation functions</td><td>Chapter 7 (minimax, castle battle, evaluation)</td></tr>
+<tr><td>8</td><td>Alpha-beta pruning</td><td>Chapter 8 (cutoffs, worked examples, alpha-beta lab)</td></tr>
+<tr><td>8</td><td>Monte Carlo tree search</td><td>Chapter 8 (four steps; UCB1 formula is supplementary)</td></tr>
+</table>
+
+<h2>Coverage notes</h2>
+<ul>
+<li><b>Slides with inconsistencies:</b> several slide examples contain errors or mismatched titles. They are flagged in the chapter where they appear, so you know which number to trust.</li>
+<li><b>Missing from the slides:</b> tree versus graph search, forward and backward search, and IDA* appear in the sample papers but are not developed in the decks. The PYQ page explains tree versus graph search, forward versus backward search, and IDA* from the sample papers.</li>
+<li><b>Supplementary:</b> anything marked "supplementary" is outside the slides but within the textbook scope the syllabus allows.</li>
+</ul>
+
+<h2>Level 6: Using this table</h2>
+<p>Use the Where column as a revision checklist. Tick a chapter complete when you can explain every topic in its row without looking at the notes.</p>
+
+<p><button id="complete-btn">Mark page complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

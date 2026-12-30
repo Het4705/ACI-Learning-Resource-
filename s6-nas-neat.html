@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Neural Architecture Search and Neuroevolution | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">6. Neural Architecture Search and Neuroevolution</h1>
+<p class="lead">Instead of designing a neural network by hand, evolve its structure. This chapter covers why architecture design is hard, how evolution can design or train networks, and the NEAT, DeepNEAT and CoDeepNEAT methods. Covers CS#6 (agenda) and CS#7.</p>
+<p><span class="src src-slide">CS#7 slides</span><span class="src src-slide">CS#6 agenda</span><span class="src src-supp">Supplementary where marked</span></p>
+<div class="callout mistake"><b class="t">Note on the slides</b>The CS#6 agenda lists "Neural Architecture Search" (why, what, CoDeepNEAT, example), but the CS#6 deck only contains the title and agenda. The NAS content is in CS#7. The NAS pipeline terms (search space, search strategy, performance estimation) are not in the slides; the explanation below marks them as supplementary.</div>
+
+<h2>Level 1: The big idea</h2>
+<p>Imagine designing a house by choosing every wall, window and pipe yourself. Now imagine having a catalogue of proven room designs and a process that tries thousands of layouts, keeps the best, and recombines them. That is the idea behind <b>neural architecture search</b> and <b>neuroevolution</b>. Evolution designs the structure, and gradient descent trains the weights of that structure.</p>
+
+<h2>Level 2: Why choosing an architecture by hand is hard</h2>
+<ul>
+<li>The space of possible architectures is enormous: layer types, number of layers, filter sizes, connections and hyperparameters all interact.</li>
+<li>Human experts rely on trial and error and prior knowledge, which limits how many designs they can try.</li>
+<li>As networks get deeper, manual tuning becomes inefficient and impractical.</li>
+</ul>
+
+<h2>Level 3: Neural architecture search (NAS)</h2>
+<p>Automated search for network architectures. A NAS system is usually described by three parts.</p>
+<ul>
+<li><b>Search space:</b> the set of architectures allowed (layer types, depths, connections). <span class="src src-supp">Supplementary</span></li>
+<li><b>Search strategy:</b> how candidates are proposed, such as random search, reinforcement learning or evolution. <span class="src src-supp">Supplementary</span></li>
+<li><b>Performance estimation:</b> how a candidate is scored, often by training it briefly and measuring validation accuracy. <span class="src src-slide">Slides: fitness = validation accuracy</span></li>
+</ul>
+<div class="math">NAS loop: propose architecture → estimate performance (train briefly, validate) → update search → repeat</div>
+
+<h2>Level 3: Neuroevolution</h2>
+<p><b>Neuroevolution</b> uses genetic algorithms to evolve neural networks. The core loop from the slides:</p>
+<ol>
+<li>Create many neural networks (the population).</li>
+<li>Train each network.</li>
+<li>Measure performance (fitness).</li>
+<li>Select the best networks.</li>
+<li>Generate new networks by mutation and crossover.</li>
+<li>Repeat for many generations.</li>
+</ol>
+<p>Two things can evolve. <b>Weights</b> (the numbers on connections) can be evolved directly, as in classic neuroevolution. <b>Structure</b> (which nodes and connections exist) can also be evolved, which is what NEAT and its extensions do. The CS#7 slides describe the hybrid approach: evolution explores the structure at a high level, while gradient descent learns the weights inside that structure.</p>
+
+<div class="callout idea"><b class="t">Bilevel view (CS#7)</b>Architecture (DNA / topology): evolutionary search, the high-level loop. Weights: gradient descent during training, the low-level loop. Evolution explores design; learning optimises performance within the design.</div>
+
+<h2>Level 3: NEAT (NeuroEvolution of Augmenting Topologies)</h2>
+<p>NEAT represents a network as a graph. Nodes are neurons and edges are connections. It starts with very simple networks with minimal connections, and over generations it adds nodes and connections. Three mechanisms make this work:</p>
+<ul>
+<li><b>Innovation numbers:</b> each new structural mutation gets a unique ID. During crossover, genes with the same ID are matched up, even if they sit in different positions.</li>
+<li><b>Speciation:</b> similar networks are grouped into species, and each species evolves separately. A new structure gets time to improve before it competes with the whole population.</li>
+<li><b>Structural mutations:</b> adding a connection or a node. <span class="src src-supp">Adding a node and adding a connection are the standard NEAT mutations; the slides mention adding connections.</span></li>
+</ul>
+<p>Limitation (slides): NEAT works well for small networks but not for deep learning models. It evolves individual neurons and connections, not full layered architectures such as CNNs and LSTMs.</p>
+
+<h2>Level 3: DeepNEAT</h2>
+<p>DeepNEAT extends NEAT to deep architectures. The key change: <b>each node represents an entire layer</b>, not a single neuron. A node stores its layer type (convolution, dense, LSTM) and hyperparameters (number of filters, kernel size, activation). Edges show how data flows between layers and store no weights.</p>
+<p>Building the network: traverse the graph, create the layer for each node, and connect them. When several inputs meet, combine them by concatenation or summation. If sizes differ, apply pooling or downsampling.</p>
+<p>Problem (slides): DeepNEAT networks tend to be random and unstructured. Modern networks such as ResNet and GoogLeNet reuse well-organised blocks. DeepNEAT does not reuse structures, so it fails to create repeatable patterns.</p>
+
+<h2>Level 3: CoDeepNEAT</h2>
+<p>CoDeepNEAT fixes the reuse problem by separating evolution into two co-evolving populations.</p>
+<ul>
+<li><b>Blueprints</b> define the macro-structure, the skeleton of the network. A blueprint node is a <b>placeholder for a module species</b>, not a layer.</li>
+<li><b>Modules</b> are small reusable sub-networks (for example, a convolution, pooling and activation block). Each module has its own topology and hyperparameters and evolves in its own subpopulation.</li>
+</ul>
+<p>Phenotype construction (the network that is actually trained): select a blueprint; for each node, pick a module from its species; replace the node with the module; connect the modules following the blueprint. Modules can be reused and repeated at different positions, just like real deep networks.</p>
+<svg viewBox="0 0 640 170" style="width:100%;max-width:700px;background:#fbfcff;border:1px solid #e2e6ef;border-radius:10px" role="img" aria-label="Blueprint assembled from modules">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#475569"/></marker></defs>
+<text x="40" y="28" font-size="13" font-weight="700" fill="#1d2433">Blueprint (macro)</text>
+<text x="40" y="46" font-size="11" fill="#475569">Input → [M1] → [M2] → [M1 reused] → Dense → Output</text>
+<rect x="30" y="60" width="90" height="46" rx="8" fill="#fef9c3" stroke="#ca8a04"/><text x="75" y="88" text-anchor="middle" font-size="13">Input</text>
+<rect x="150" y="60" width="130" height="46" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="215" y="80" text-anchor="middle" font-size="12" font-weight="700">Module A</text><text x="215" y="96" text-anchor="middle" font-size="11">Conv 3×3 → ReLU → Pool</text>
+<rect x="310" y="60" width="130" height="46" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="375" y="80" text-anchor="middle" font-size="12" font-weight="700">Module B</text><text x="375" y="96" text-anchor="middle" font-size="11">Conv 5×5 → ReLU</text>
+<rect x="470" y="60" width="90" height="46" rx="8" fill="#fce7f3" stroke="#be185d"/><text x="515" y="88" text-anchor="middle" font-size="13">Dense</text>
+<rect x="580" y="60" width="50" height="46" rx="8" fill="#fef9c3" stroke="#ca8a04"/><text x="605" y="88" text-anchor="middle" font-size="12">Out</text>
+<line x1="120" y1="83" x2="148" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="280" y1="83" x2="308" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="440" y1="83" x2="468" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="560" y1="83" x2="578" y2="83" stroke="#475569" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M215,108 C215,150 375,150 375,108" fill="none" stroke="#2563eb" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="295" y="152" text-anchor="middle" font-size="11" fill="#2563eb">Module A reused at another position (dashed)</text>
+</svg>
+<p class="muted">Figure: a blueprint of module placeholders, assembled into a network. Illustrative, drawn by us from the CS#7 phenotype description.</p>
+
+<h3>Shared fitness: how co-evolution works</h3>
+<p>The fitness of an assembled network is given back to the blueprint that built it and to every module that took part. Good modules therefore rise in their species, and good blueprints rise in theirs, so both improve together.</p>
+
+<h2>Level 3: Comparing NEAT, DeepNEAT and CoDeepNEAT</h2>
+<table>
+<tr><th>Aspect</th><th>NEAT</th><th>DeepNEAT</th><th>CoDeepNEAT</th></tr>
+<tr><td>Node represents</td><td>A single neuron</td><td>A whole layer (type + hyperparameters)</td><td>Blueprint node = module placeholder; module = small sub-network</td></tr>
+<tr><td>Edges</td><td>Connections with weights</td><td>Data flow between layers, no weights</td><td>Data flow between modules, following the blueprint</td></tr>
+<tr><td>Population structure</td><td>One population, speciated</td><td>One population of layer graphs</td><td>Two co-evolving populations: blueprints and modules</td></tr>
+<tr><td>Reuse of structure</td><td>Limited</td><td>None (networks look random)</td><td>Modules reused and repeated, like ResNet-style blocks</td></tr>
+<tr><td>Fitness shared?</td><td>Per network</td><td>Per network</td><td>Shared back to blueprint and all contributing modules</td></tr>
+<tr><td>Best for</td><td>Small networks</td><td>Deep but unstructured networks</td><td>Deep, structured, efficient networks</td></tr>
+</table>
+<p class="muted">Do not oversimplify these differences: the key step from NEAT to DeepNEAT is moving to layers, and the key step from DeepNEAT to CoDeepNEAT is reuse through blueprints and modules.</p>
+
+<h2>Level 5: Worked example, captioning network with CoDeepNEAT (CS#7 slides)</h2>
+<p>Goal: generate image captions. Modules: M1 = CNN feature extractor, M2 = LSTM, M3 = Dense + softmax. Blueprint B1 = [M1 → M2 → M3]. Evaluation uses the BLEU score.</p>
+<table>
+<tr><th>Step</th><th>What happens</th></tr>
+<tr><td>Phenotype</td><td>Image → CNN → LSTM → Dense + softmax → caption</td></tr>
+<tr><td>Fitness</td><td>BLEU: N1 = 0.71, N2 = 0.88, N3 = 0.64. Best: N2</td></tr>
+<tr><td>Selection</td><td>Total 2.23. P(N1) = 0.71/2.23 = 0.318, P(N2) = 0.88/2.23 = 0.394, P(N3) = 0.64/2.23 = 0.287. Pick N2 and N1 as parents</td></tr>
+<tr><td>Crossover (after module 1)</td><td>Parent 1 CNN→LSTM→Dense, Parent 2 CNN→CNN→Dense. Child 1 = CNN→CNN→Dense, child 2 = CNN→LSTM→Dense</td></tr>
+<tr><td>Mutation</td><td>Child 1 becomes CNN(3×3)→CNN(5×5)→Dense (larger patterns). Child 2 becomes CNN→LSTM(256)→Dense (better sequence learning)</td></tr>
+<tr><td>Next generation</td><td>Parents and mutated children form the new population; all are retrained and re-evaluated</td></tr>
+</table>
+<p>Check the arithmetic: 0.71 + 0.88 + 0.64 = 2.23, and 0.88/2.23 = 0.394. Ranking: N2 (0.394) &gt; N1 (0.318) &gt; N3 (0.287), so N2 and N1 are the two most likely parents, as the slide says.</p>
+<div class="callout mistake"><b class="t">Inconsistency on the slides</b>The same network set is scored first with BLEU (0.71, 0.88, 0.64) and later with percentage accuracy (N1 88%, N2 84%, children 91% and 94%). These are different metrics and the slide mixes them. Use the metric the question names, and state which one you used.</div>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>Define:</b> neuroevolution, NAS, NEAT, DeepNEAT, CoDeepNEAT, blueprint, module, innovation number, speciation.</li>
+<li><b>Explain why:</b> NEAT evolves neurons; DeepNEAT evolves layers but reuses nothing; CoDeepNEAT evolves reusable modules inside a blueprint.</li>
+<li><b>Draw:</b> a network built from modules and a blueprint, labelled. Diagrams earn marks in these questions.</li>
+<li><b>Advantages:</b> no hand design, can find novel structures. <b>Disadvantages:</b> expensive (every candidate must be trained), and the search space is large.</li>
+</ul>
+<div class="callout tip"><b class="t">Exam tip</b>For "compare NEAT, DeepNEAT and CoDeepNEAT", use a table with at least four rows (unit of evolution, edges, reuse, population structure) and then one sentence on the limitation each method fixes.</div>
+
+<h2>Level 7: Test yourself</h2>
+<details><summary>Test yourself: why do innovation numbers matter during crossover?</summary>
+<p>They identify genes that have the same origin, even when they sit at different positions in two genomes. Without them, crossover would combine unrelated structures and produce invalid networks.</p></details>
+<details><summary>Test yourself: in the worked example, why does a module reused in two places help more than two separate layers?</summary>
+<p>A reused module is one improvement that benefits every place it appears, and it gives a repeated, structured pattern like the blocks in ResNet or GoogLeNet. DeepNEAT, which does not reuse, has no such benefit.</p></details>
+
+<div class="quiz" data-quiz="s6"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

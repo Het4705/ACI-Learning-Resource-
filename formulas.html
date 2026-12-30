@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula Sheet | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">Formula Sheet</h1>
+<p class="lead">Every formula used on this site, with its chapter and where it comes from. Check each one against your lecture notes before the exam. Formulas marked supplementary are standard textbook results that the slides do not give.</p>
+
+<table>
+<tr><th>Formula</th><th>Meaning</th><th>Chapter</th><th>Source</th></tr>
+<tr><td>f(n) = g(n) + h(n)</td><td>A* evaluation: path cost so far plus heuristic estimate</td><td>2</td><td><span class="src src-slide">Slides</span></td></tr>
+<tr><td>f(n) = h(n)</td><td>Greedy best-first ordering (uses heuristic only)</td><td>2</td><td><span class="src src-slide">Slides</span></td></tr>
+<tr><td>h(n) ≤ h*(n)</td><td>Admissible: never overestimates the true remaining cost</td><td>2, 3</td><td><span class="src src-slide">Slides</span></td></tr>
+<tr><td>h(n) ≤ c(n, a, n′) + h(n′), h(goal) = 0</td><td>Consistent (monotone) heuristic</td><td>2, 3</td><td><span class="src src-slide">Slides</span></td></tr>
+<tr><td>N = b* + (b*)² + … + (b*)<sup>d</sup></td><td>Effective branching factor b* for N nodes at depth d</td><td>3</td><td><span class="src src-slide">Slides (worked example)</span></td></tr>
+<tr><td>Evaluation = 2·SA + 3·GD + 2·Safety + 4·Supply</td><td>Castle battle leaf score (CS#8 exercise)</td><td>7</td><td><span class="src src-slide">CS#8 slides</span></td></tr>
+<tr><td>MAX node = max over children; MIN node = min over children</td><td>Minimax backing-up rule</td><td>7</td><td><span class="src src-slide">Slides</span></td></tr>
+<tr><td>Cutoff: α-cut at MIN when value ≤ α; β-cut at MAX when value ≥ β</td><td>Alpha-beta pruning conditions</td><td>8</td><td><span class="src src-slide">Slides</span></td></tr>
+<tr><td>Time O(b<sup>m</sup>), space O(bm)</td><td>Minimax complexity</td><td>7</td><td><span class="src src-supp">Standard textbook</span></td></tr>
+<tr><td>P_i = f_i / Σ f_j</td><td>Roulette-wheel selection probability in GA</td><td>5</td><td><span class="src src-slide">CS#6 example</span></td></tr>
+<tr><td>P_ij = (τ_ij<sup>α</sup> · η_ij<sup>β</sup>) / Σ_k (τ_ik<sup>α</sup> · η_ik<sup>β</sup>)</td><td>ACO transition probability. η = 1/d_ij in the chapter's worked example</td><td>5</td><td><span class="src src-slide">CS#6 slides (η = 1/d as used in the example)</span></td></tr>
+<tr><td>τ ← (1 − ρ)·τ + Σ Δτ</td><td>ACO pheromone evaporation and deposit</td><td>5</td><td><span class="src src-slide">CS#6 slides</span></td></tr>
+<tr><td>UCB1 = w/n + c·√(ln N / n), c = √2 common</td><td>MCTS selection score</td><td>8</td><td><span class="src src-supp">Supplementary (slides describe in words only)</span></td></tr>
+<tr><td>Fitness = validation accuracy (NAS)</td><td>Performance estimate for an architecture candidate</td><td>6</td><td><span class="src src-slide">CS#7 slides</span></td></tr>
+<tr><td>P(N) = BLEU_N / Σ BLEU</td><td>Selection probability in the CoDeepNEAT captioning example</td><td>6</td><td><span class="src src-slide">CS#7 slides (BLEU used there)</span></td></tr>
+</table>
+
+<div class="callout mistake"><b class="t">Check before the exam</b>The CS#7 deck gives the same network scores as BLEU in one place and as percentage accuracy in another. Use the metric the question states.</div>
+
+<h2>Quick reminders</h2>
+<ul>
+<li>Minimax: MAX at your nodes, MIN at the opponent's. The root is MAX.</li>
+<li>Hill climbing: moves only to better neighbours, so it can stop at a local maximum or plateau.</li>
+<li>Admissible implies optimal A* in tree search. Consistent implies admissible.</li>
+</ul>
+<p><button id="complete-btn">Mark page complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

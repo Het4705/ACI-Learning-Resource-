@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question Bank and Sample Papers | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">Question Bank and Sample Papers</h1>
+<p class="lead">Two EC2 papers were uploaded with this course. This page shows what each question asks, which chapter it draws on, and how to approach it. It does not contain full solutions.</p>
+<div class="callout mistake"><b class="t">What these papers are</b>Sample 1 is labelled a mid-semester sample (First Semester 2025-2026). Sample 2 is labelled a makeup paper with a placeholder year (2020). Neither is confirmed as a past paper used in a given exam, so do not use them to predict what will be asked. The Sample 2 file name says "Solution Key", but its content is the question paper only. No answer key was provided.</div>
+<div class="callout idea"><b class="t">Figure-based parts</b>Several parts depend on a grid, a tree or a tile diagram. This site includes the grid values as given in the text. Parts that need the drawn figure to be read exactly are marked "figure needed". Work these yourself, and check against the chapter labs.</div>
+
+<h2>Sample 1 (First Semester 2025-2026, 2 hours, 4 questions)</h2>
+<table>
+<tr><th>Part</th><th>What it asks</th><th>Chapter</th><th>Approach</th></tr>
+<tr><td>1a</td><td>Two application domains of AI, with challenges in each</td><td>Intro</td><td>Pick two domains you can describe concretely. For each, name one technical and one practical challenge.</td></tr>
+<tr><td>1b</td><td>Tree search versus graph search, and an example where graph search suits</td><td>Chapter 2</td><td>Tree search does not track visited states, so it can revisit them. Graph search keeps an explored set. Choose a problem with repeated states, such as a map with loops.</td></tr>
+<tr><td>1c</td><td>Compare and contrast PSO and ACO as population-based optimisers</td><td>Chapter 5 and supplementary</td><td>PSO is listed on the slides but not developed. Describe both in terms of population, memory and communication. Mark PSO points as supplementary.</td></tr>
+<tr><td>1d</td><td>Transition probability in ACO, with the roles of α and β</td><td>Chapter 5</td><td>Write the probability formula, then explain that α weights pheromone and β weights the heuristic. See the formulas page.</td></tr>
+<tr><td>2</td><td>Warehouse robot on a 4×4 grid, A* with a heuristic. Expand two levels, compute g/h/f, then apply IDA* and show the first three CLOSED updates</td><td>Chapter 2 and 3</td><td>figure needed. Expansion uses cells that cannot be entered (#), and costs differ by cell type. For IDA*, the threshold starts at f of the start node and rises to the smallest exceeded f.</td></tr>
+<tr><td>3</td><td>Quality-control system: problem formulation, PEAS, task environment dimensions</td><td>Chapter 1</td><td>Use the PEAS template from Chapter 1. For environment dimensions, name each property and justify it in one short line.</td></tr>
+<tr><td>4</td><td>GA for nurse scheduling: four chromosomes with fitness, then one full iteration with tournament selection, 1-point crossover and bit-flip mutation</td><td>Chapter 5</td><td>Decode each 15-bit string into a 5×3 table. Count coverage and overwork for the fitness. Follow the GA loop from Chapter 5 step by step.</td></tr>
+</table>
+
+<h2>Sample 2 (makeup, 1.5 hours)</h2>
+<table>
+<tr><th>Part</th><th>What it asks</th><th>Chapter</th><th>Approach</th></tr>
+<tr><td>1a</td><td>One point for and one against the Turing test</td><td>Chapter 1</td><td>For: behavioural test of intelligence. Against: it tests behaviour, not understanding. Justify each.</td></tr>
+<tr><td>1b, 1c</td><td>Forward or backward search for two scenarios (verifying a family link; classifying plants)</td><td>Chapter 2</td><td>Ask whether the goal is known and few goals exist (backward), or the data are known and the goal is open (forward). Give one reason each.</td></tr>
+<tr><td>1d</td><td>Farmer, wolf, goat and cabbage: a concise state representation and its fields, start and goal states</td><td>Chapter 2</td><td>A state needs the farmer's side and each item's side. Write the start and goal as tuples.</td></tr>
+<tr><td>1e</td><td>DFS or BFS for this problem, and why</td><td>Chapter 2</td><td>The paper's own hint says DFS expands fewer nodes here. Verify this by drawing the state diagram.</td></tr>
+<tr><td>2a–2c</td><td>Uniform cost search on a given tree; whether UCS is tree or graph search; whether A* expands a subset of UCS when h ≥ ε</td><td>Chapter 2</td><td>figure needed. For 2b, UCS with an explored set is graph search. For 2c, compare which nodes each algorithm must expand: UCS expands nodes with g below the optimal cost, A* expands nodes with f = g + h below it. Ask how adding h ≥ ε changes that set.</td></tr>
+<tr><td>3a–3e</td><td>Sliding black/white tile puzzle with two move types. Complexity measures; an admissible heuristic; A* tree with f/g/h annotations; formal optimality argument; effect of consistency</td><td>Chapters 2 and 3</td><td>Measures: branching factor, depth, state space size. The paper's hint gives an admissible heuristic: count white tiles on the wrong side of each black tile. Annotate every node. For 3e, ask whether consistency can change the optimal solution when the heuristic is already admissible, and what it changes instead.</td></tr>
+<tr><td>4</td><td>GA to find integer solutions of 2a + 7b − 5c + d = 0 in [−20, 20]; number and title each step</td><td>Chapter 5</td><td>Representation: 4 integers. Fitness: distance from zero of 2a + 7b − 5c + d. Then selection, crossover and mutation, each labelled.</td></tr>
+</table>
+
+<h2>Search topics the papers test that the slides develop less</h2>
+<ul>
+<li><b>Tree versus graph search:</b> the difference is whether repeated states are tracked. See Chapter 2 and Sample 1 1b.</li>
+<li><b>Forward versus backward search:</b> data-driven versus goal-driven. Supplementary: the slides do not develop this.</li>
+<li><b>IDA*:</b> iterative-deepening A*, which repeats depth-first searches with a rising f-threshold. Supplementary: the slides do not develop IDA*.</li>
+</ul>
+
+<h2>How to use this page</h2>
+<p>Attempt each part in timed conditions. Then check your answer against the chapter named in the table. Where a part needs the drawn figure, work it out on paper first, then use the lab on the Algorithm Visual Lab page to confirm the trace.</p>
+<p><button id="complete-btn">Mark page complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

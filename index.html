@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACI Study Platform (ZG557) | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<h1 class="page">ACI Study Platform (ZG557)</h1>
+<p class="lead">Your personal study site for the EC2 mid-semester exam: Artificial and Computational Intelligence, First Semester 2026-2027. Start with Chapter 1 or follow the two-day plan below.</p>
+<div class="callout idea"><b class="t">What this site is</b>Built from your uploaded slides, the official EC2 syllabus and the two sample papers. Anything outside the slides is marked supplementary, and questions written for this site are marked AI-generated. Check final answers against your own lecture notes.</div>
+
+<h2>Your progress</h2>
+<div class="progress"><div class="bar" id="overall-progress"></div></div>
+<p id="overall-label" class="muted"></p>
+
+<h2>Chapters</h2>
+<div class="grid">
+<div class="card"><h3><a href="s1-foundations.html">1. Foundations and agents</a></h3><p>Agents, PEAS, environments, architectures.</p></div>
+<div class="card"><h3><a href="s2-search.html">2. Problem solving and informed search</a></h3><p>Formulation, GBFS, A*, optimality.</p></div>
+<div class="card"><h3><a href="s3-heuristics.html">3. Heuristics</a></h3><p>Admissibility, relaxed problems, learned heuristics.</p></div>
+<div class="card"><h3><a href="s4-local-search.html">4. Local search</a></h3><p>Hill climbing, restarts, local beam, online search.</p></div>
+<div class="card"><h3><a href="s5-ga-aco.html">5. Genetic algorithm and ACO</a></h3><p>GA loop, ant colony optimisation, TSP example.</p></div>
+<div class="card"><h3><a href="s6-nas-neat.html">6. NAS and neuro-evolution</a></h3><p>NEAT, DeepNEAT, CoDeepNEAT.</p></div>
+<div class="card"><h3><a href="s7-minimax.html">7. Adversarial search and minimax</a></h3><p>Minimax, static evaluation, castle battle.</p></div>
+<div class="card"><h3><a href="s8-alphabeta-mcts.html">8. Alpha-beta and MCTS</a></h3><p>Pruning, move ordering, Monte Carlo tree search.</p></div>
+</div>
+
+<h2>Tools</h2>
+<div class="grid">
+<div class="card"><h3><a href="syllabus.html">Complete syllabus</a></h3><p>Every EC2 topic mapped to a chapter.</p></div>
+<div class="card"><h3><a href="lab.html">Algorithm visual lab</a></h3><p>All seven algorithm demos on one page.</p></div>
+<div class="card"><h3><a href="practice.html">Practice arena</a></h3><p>Chapter quizzes with saved scores.</p></div>
+<div class="card"><h3><a href="mock.html">Mock examination</a></h3><p>16-question mock, not a full paper.</p></div>
+<div class="card"><h3><a href="pyq.html">Sample papers</a></h3><p>What each sample question asks and how to approach it.</p></div>
+<div class="card"><h3><a href="formulas.html">Formula sheet</a></h3><p>Every formula with its source.</p></div>
+<div class="card"><h3><a href="revision.html">Quick revision</a></h3><p>One card per chapter.</p></div>
+</div>
+
+<h2>Bookmarks</h2>
+<ul id="bookmark-list"></ul>
+
+<h2>Two-day study plan</h2>
+<table>
+<tr><th>Day</th><th>Work through</th></tr>
+<tr><td>Day 1, morning</td><td>Chapters 1 to 3 (foundations, informed search, heuristics). Do the Chapter 2 A* trace by hand.</td></tr>
+<tr><td>Day 1, afternoon</td><td>Chapters 4 and 5 (local search, GA and ACO). Work the TSP probabilities and one GA iteration by hand.</td></tr>
+<tr><td>Day 1, evening</td><td>Practice arena for chapters 1 to 5. Note your weak topics.</td></tr>
+<tr><td>Day 2, morning</td><td>Chapters 6 to 8 (NAS, minimax, alpha-beta and MCTS). Solve the castle battle without looking.</td></tr>
+<tr><td>Day 2, afternoon</td><td>Sample papers: attempt one paper under time. Then the mock.</td></tr>
+<tr><td>Day 2, final hour</td><td>Formula sheet and quick revision cards. Stop studying new material.</td></tr>
+</table>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

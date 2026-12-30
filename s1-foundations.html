@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Foundations of AI and Intelligent Agents | ACI Study Platform</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<aside id="nav"></aside>
+<main>
+<div class="topbar"><button class="bookmark" id="bookmark-btn">☆ Bookmark this page</button></div>
+<h1 class="page">1. Foundations of AI and Intelligent Agents</h1>
+<p class="lead">What AI is, the four ways people define it, and how an agent is built from sensors, actuators and a decision rule. Covers CS#1 and CS#2.</p>
+<p><span class="src src-slide">CS#1 slides</span><span class="src src-slide">CS#2 slides</span><span class="src src-supp">Supplementary where marked</span></p>
+
+<h2>Level 1: The big idea</h2>
+<p>Think of a thermostat. It senses the room temperature, compares it with the setting you chose, and switches the heater on or off. It is a very small <b>agent</b>: something that <b>perceives</b> its environment through sensors and <b>acts</b> on it through actuators. AI asks how to build agents like this that behave intelligently: a robot vacuum, a chess engine, or a self-driving car are all the same kind of thing at different scales.</p>
+<p>The course builds <b>rational agents</b>, meaning agents that choose the action most likely to achieve the best outcome, given what they have perceived so far.</p>
+
+<div class="callout idea"><b class="t">Why this exists</b>People disagree about what "intelligent" means. The four perspectives below are four different answers to the question "what should an AI system aim to be?"</div>
+
+<h2>Level 2: Four definitions of AI, in plain words</h2>
+<div class="explain-again"><button>Explain again (simpler)</button>
+<div class="simple">Two questions give four answers. Question 1: do we want the machine to <i>think</i> like a person, or to <i>be right</i>? Question 2: do we judge it by its <i>inner reasoning</i> or by its <i>behaviour</i>? Thinking/acting and humanly/rationally cover all four combinations.</div></div>
+
+<table>
+<tr><th>Perspective</th><th>Core question</th><th>Typical example</th><th>Limitation (from slides)</th></tr>
+<tr><td>Thinking humanly</td><td>Does it reason like a human mind?</td><td>A model of human problem solving; "This looks like the one I solved yesterday"</td><td>Human thought is hard to observe and often irrational; a chess engine like Deep Blue does not think like a human</td></tr>
+<tr><td>Acting humanly</td><td>Does its behaviour look human?</td><td>A chatbot that answers with empathy ("That sounds stressful, want to talk?")</td><td>The Turing test is not reproducible, constructive or mathematically analysable</td></tr>
+<tr><td>Thinking rationally</td><td>Does it reason with correct logic?</td><td>Syllogism: all assignments due tomorrow must be done today; my assignment is due tomorrow; so I must do it today</td><td>Not all intelligence is logical (reflexes); full logical reasoning does not scale to many facts</td></tr>
+<tr><td>Acting rationally</td><td>Does it pick the action that achieves the best outcome?</td><td>Choosing the fastest route on a map app</td><td>Perfect rationality is computationally out of reach, so we design the best program for the resources available</td></tr>
+</table>
+
+<h3>The Turing test (acting humanly)</h3>
+<p>An interrogator talks through a wall with a person and a machine. If the interrogator cannot reliably tell which is the machine, the machine is considered intelligent. Passing it needs natural language processing, knowledge representation, automated reasoning, machine learning, and, for the total test, computer vision and robotics. The chatbot Eugene Goostman, which imitated a 13-year-old Ukrainian boy, convinced 10 of 30 judges at one event (slide claim).</p>
+
+<details><summary>Test yourself: why is the Turing test hard to use as a scientific measure?</summary>
+<p>It depends on judges, is not reproducible, and measures imitation of behaviour rather than the mechanism behind it. Slides also note that a human can be mistaken for a machine (for example, a Shakespeare expert or a human who makes unusual errors).</p></details>
+
+<div class="callout remember"><b class="t">Remember this</b>Thinking/acting describes <i>what is judged</i>. Humanly/rationally describes <i>the standard</i>. Rational means "does the right thing for the goal, given the information available".</div>
+
+<h2>Level 2 (continued): Foundations and the modern picture</h2>
+<p>AI draws on philosophy (logic, mind as a rule system), mathematics (logic, computation, probability), economics (decision theory, game theory), neuroscience (how brains work), psychology (cognitive science), computer engineering, control theory and linguistics. The slides also give a short history and a "boon or bane" debate; the recent wave of progress is driven by much greater computing power and data.</p>
+<p><span class="src src-slide">Applications</span> Healthcare, finance, education, automotive, retail, manufacturing, customer service, NLP, computer vision, robotics, smart cities, agriculture, entertainment, cybersecurity, environmental conservation, culinary and transportation.</p>
+<p><span class="src src-slide">Risks</span> The slides list lethal autonomous weapons, mass surveillance and persuasion, biased decisions (for example, in parole or loan decisions), employment and inequality effects, safety-critical deployment, and cybersecurity misuse.</p>
+
+<h2>Level 2: Agents, percepts and actions</h2>
+<p>An agent is anything that perceives its environment through <b>sensors</b> and acts on it through <b>actuators</b>. A human has eyes and ears as sensors and hands and legs as actuators; a robot has cameras and range finders as sensors and motors as actuators.</p>
+<ul>
+<li><b>Percept</b>: what the agent senses at one moment (for example, [location A, Dirty]).</li>
+<li><b>Percept sequence</b>: the whole history of percepts so far.</li>
+<li><b>Agent function</b>: a mapping f: percept sequences → actions. It is the abstract specification.</li>
+<li><b>Agent program</b>: the code that runs on a physical machine to produce f. Agent = architecture + program.</li>
+</ul>
+<div class="math">Agent = architecture + program &nbsp;&nbsp; f : P* → A</div>
+
+<svg viewBox="0 0 520 210" style="width:100%;max-width:620px;background:#fbfcff;border:1px solid #e2e6ef;border-radius:10px" role="img" aria-label="Agent environment loop">
+<rect x="30" y="20" width="200" height="170" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+<text x="130" y="48" text-anchor="middle" font-weight="700" fill="#1e1b4b">AGENT</text>
+<rect x="60" y="70" width="140" height="50" rx="8" fill="#fff" stroke="#4f46e5"/><text x="130" y="100" text-anchor="middle" font-size="13">decide (program)</text>
+<rect x="300" y="20" width="200" height="170" rx="12" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="400" y="48" text-anchor="middle" font-weight="700" fill="#14532d">ENVIRONMENT</text>
+<text x="400" y="100" text-anchor="middle" font-size="13">roads, rooms, board, opponents</text>
+<line x1="300" y1="70" x2="232" y2="70" stroke="#15803d" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="266" y="62" text-anchor="middle" font-size="12" fill="#14532d">percepts (sensors)</text>
+<line x1="232" y1="150" x2="300" y2="150" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="266" y="172" text-anchor="middle" font-size="12" fill="#1e1b4b">actions (actuators)</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#475569"/></marker></defs>
+</svg>
+<p class="muted">Figure: the agent-environment loop. Percepts come in through sensors, the agent decides, and actions go out through actuators (drawn by us from the CS#2 description).</p>
+
+<h2>Level 2: PEAS, the way to specify a task</h2>
+<p>PEAS stands for <b>P</b>erformance measure, <b>E</b>nvironment, <b>A</b>ctuators, <b>S</b>ensors. Always write it before designing an agent.</p>
+<table>
+<tr><th>Agent</th><th>Performance</th><th>Environment</th><th>Actuators</th><th>Sensors</th></tr>
+<tr><td>Automated taxi (slide)</td><td>Safe, fast, legal, comfortable trip; maximise profit</td><td>Roads, traffic, signals, pedestrians, customers</td><td>Steering, accelerator, brake, signal, horn</td><td>Cameras, sonar, speedometer, GPS, odometer, engine sensors, keyboard</td></tr>
+<tr><td>Medical diagnosis (slide)</td><td>Healthy patient, minimise costs and lawsuits</td><td>Patient, hospital, staff</td><td>Screen display (questions, tests, diagnoses, referrals)</td><td>Keyboard (symptoms, findings, answers)</td></tr>
+<tr><td>Part-picking robot (slide)</td><td>Percentage of parts in the correct bins</td><td>Conveyor belt with parts, bins</td><td>Jointed arm and hand</td><td>Camera, joint angle sensors</td></tr>
+</table>
+
+<h2>Level 3: Environment properties</h2>
+<p>The environment largely decides how hard the agent's design is. The slides use six dichotomies.</p>
+<table class="tag-table">
+<tr><th>Property</th><th>Values</th><th>Meaning</th><th>Example from slides</th></tr>
+<tr><td>Observability</td><td>Fully / partially / unobservable</td><td>Do the sensors reveal the complete state at each moment?</td><td>Chess, tic-tac-toe: fully. Poker: partially</td></tr>
+<tr><td>Determinism</td><td>Deterministic / stochastic</td><td>Is the next state fixed by the current state and action?</td><td>Calculator: deterministic. Weather, poker, self-driving: stochastic</td></tr>
+<tr><td>Episodic vs sequential</td><td>Episodic / sequential</td><td>Does each decision stand alone, or do decisions affect future ones?</td><td>Spam filter, image classification: episodic. Pac-Man, portfolio bot: sequential</td></tr>
+<tr><td>Static vs dynamic</td><td>Static / semi-dynamic / dynamic</td><td>Does the world change while the agent deliberates? Semi-dynamic: the world is fixed but the score depends on time</td><td>Crossword: static. Driving: dynamic. Chess with a clock: semi-dynamic</td></tr>
+<tr><td>Discrete vs continuous</td><td>Discrete / continuous</td><td>Are percepts and actions finite and countable?</td><td>Chess: discrete. Taxi speed and position: continuous</td></tr>
+<tr><td>Agents</td><td>Single / multi (cooperative, competitive)</td><td>Are there other agents that sense and act?</td><td>Deep Blue vs opponent: multi-agent, competitive</td></tr>
+</table>
+<p>The slides end with the point that the real world is partially observable, stochastic, sequential, dynamic, continuous and multi-agent. Most textbook examples are much simpler.</p>
+
+<div class="callout mistake"><b class="t">Common mistake</b>Writing "Deep Blue is deterministic, so chess is easy" mixes two ideas. The environment is deterministic (the next board is fixed by your move), but it is still hard because the search space is huge. Determinism and difficulty are different questions.</div>
+
+<h2>Level 3: Rationality</h2>
+<p>A <b>performance measure</b> is an objective criterion for success (for a vacuum: dirt cleaned, time taken, electricity used, noise generated). An <b>ideal rational agent</b> does, for each percept sequence, whatever action is expected to maximise the performance measure given the evidence so far and its built-in knowledge.</p>
+<ul>
+<li>Rationality is not omniscience. The agent cannot know the future, only the expected outcome.</li>
+<li>Rational agents can gather information (explore) because actions can change future percepts.</li>
+<li>An agent is <b>autonomous</b> when its behaviour is determined by its own experience, including learning.</li>
+</ul>
+
+<h2>Level 3: Agent architectures</h2>
+<p>The slides present five architectures, each adding one capability to the one before. The diagrams are on CS#2 slides 18 to 22.</p>
+<table>
+<tr><th>Architecture</th><th>Decides using</th><th>Key idea</th></tr>
+<tr><td>Simple reflex</td><td>Current percept only, via condition-action rules</td><td>"What the world is like now" → "what action I should do now". Fails when the current percept is not enough</td></tr>
+<tr><td>Model-based reflex</td><td>Internal state, a transition model (how the world evolves) and a sensor model</td><td>Keeps track of what it cannot see directly</td></tr>
+<tr><td>Goal-based</td><td>State + goals; predicts what happens if it does action A</td><td>Chooses actions that lead to a goal, which needs search and planning</td></tr>
+<tr><td>Utility-based</td><td>State + utility function ("how happy I will be in such a state")</td><td>Handles several goals and trade-offs; picks the highest expected utility</td></tr>
+<tr><td>Learning-based</td><td>Performance element, critic, learning element, problem generator</td><td>Improves its own decisions from feedback</td></tr>
+</table>
+<pre><code>function MODEL-BASED-REFLEX-AGENT(percept) returns an action
+  persistent: state, transition model, sensor model, rules, action
+  state ← UPDATE-STATE(state, action, percept, transition model, sensor model)
+  rule ← RULE-MATCH(state, rules)
+  action ← rule.ACTION
+  return action</code></pre>
+<p>Learning agent roles (slide): the <b>performance element</b> chooses actions; the <b>critic</b> gives feedback against a performance standard; the <b>learning element</b> changes the performance element using that feedback; the <b>problem generator</b> suggests exploratory actions that might reveal better behaviour.</p>
+
+<h2>Level 5: Worked example</h2>
+<p><b>Task:</b> PEAS and environment for a robot vacuum that cleans a house.</p>
+<ul>
+<li><b>Performance:</b> area cleaned per hour, battery used, time taken, noise, no collisions.</li>
+<li><b>Environment:</b> rooms, furniture, dirt, people and pets who move around.</li>
+<li><b>Actuators:</b> wheels, brush, suction motor, side brushes.</li>
+<li><b>Sensors:</b> bump sensor, dirt sensor, cliff sensor, camera or lidar, battery level.</li>
+<li><b>Properties:</b> partially observable (cannot see the whole house at once); stochastic (wheel slip, people moving); sequential (where it cleans now affects later battery and coverage); dynamic (people move while it deliberates); continuous (position and angle); mostly single-agent, although people act too.</li>
+</ul>
+
+<h2>Level 6: Exam-ready notes</h2>
+<ul>
+<li><b>Agent:</b> anything that perceives through sensors and acts through actuators.</li>
+<li><b>Rational agent:</b> chooses the action expected to maximise the performance measure given the percept sequence and built-in knowledge.</li>
+<li><b>PEAS:</b> state all four, in that order, with specific entries.</li>
+<li><b>Environment classification:</b> give one short justification per property (expect this in a 2 to 3 mark question).</li>
+<li><b>Architectures:</b> name the type, what state or goal or utility it uses, and one limitation.</li>
+</ul>
+<div class="callout tip"><b class="t">Exam tip</b>For "identify the environment" questions, go property by property and justify each in one line. The sample paper asks for "no more than 30 words" per dimension, so be brief.</div>
+<div class="callout"><b class="t">Scope note</b>Agentic AI (LLM tool-calling) is out of scope for this course. The course uses "agent" in the rational-agent sense. The slides say this explicitly.</div>
+
+<div class="explain-again"><button>Explain again (simpler)</button>
+<div class="simple">A percept is what the sensors report right now, like "I am in room A and it is dirty". An action is what the actuators do next, like "suck". The agent function is the rule that turns a history of "what I saw" into "what I do".</div></div>
+
+<h2>Level 7: Test yourself</h2>
+<div class="quiz" data-quiz="s1"></div>
+<p><button id="complete-btn">Mark chapter complete</button></p>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+<script src="assets/quizzes.js"></script>
+<script src="assets/labs.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
