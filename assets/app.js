@@ -42,31 +42,120 @@
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   window.ACI = { load: load, save: save };
 
+  // ---------- Theme (dark mode) ----------
+  var THEME = 'aci.theme', root = document.documentElement;
+  function curTheme() {
+    var t = null; try { t = localStorage.getItem(THEME); } catch (e) {}
+    if (t === 'dark' || t === 'light') return t;
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.content = t === 'dark' ? '#0b1020' : '#0f172a';
+    document.querySelectorAll('.theme-toggle').forEach(function (b) {
+      b.textContent = t === 'dark' ? (b.dataset.short ? '☀️' : '☀️ Light mode') : (b.dataset.short ? '🌙' : '🌙 Dark mode');
+      b.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    });
+  }
+  function toggleTheme() {
+    var t = curTheme() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME, t); } catch (e) {}
+    applyTheme(t);
+  }
+  applyTheme(curTheme());
+
   var here = (location.pathname.split('/').pop() || 'index.html');
   if (!PAGES.some(function (p) { return p.f === here; })) here = 'index.html';
 
   // ---------- Navigation ----------
   var progress = load(KEY, {});
   var nav = document.getElementById('nav');
+  var ICONS = {'index.html':'🏠','syllabus.html':'📋','lab.html':'🧪','practice.html':'✏️','mock.html':'⏱️','pyq.html':'📚','formulas.html':'∑','revision.html':'⚡'};
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   if (nav) {
-    var html = '<h1>ACI Learning Platform</h1><div class="sub">AIMLCZG557 · Mid-sem EC2 (CS#1–8)</div>' +
-      '<input id="q" placeholder="Search topics…" aria-label="Search">' +
-      '<div id="search-results"></div>';
+    var doneCount = CHAPTERS.filter(function (c) { return progress[c.f] && progress[c.f].done; }).length;
+    var curPage = PAGES.filter(function (p) { return p.f === here; })[0];
+
+    // "On this page" list from the h2 headings
+    var heads = [].slice.call(document.querySelectorAll('main h2'));
+    var toc = '';
+    if (heads.length > 1) {
+      toc = '<details class="toc"' + (window.innerWidth > 860 ? ' open' : '') + '><summary>On this page</summary>' + heads.map(function (h, i) {
+        if (!h.id) h.id = 'sec-' + (i + 1);
+        return '<a href="#' + h.id + '">' + esc(h.textContent.replace(/^Level\s*\d+\s*[:.\-]\s*/i, '')) + '</a>';
+      }).join('') + '</details>';
+    }
+
+    var html = '<div class="brand"><span class="logo">AI</span><div><h1>ACI Learning Platform</h1>' +
+      '<div class="sub">AIMLCZG557 · Mid-sem EC2</div></div></div>' +
+      '<div class="navprog"><div class="navprog-t"><span>Progress</span><span>' + doneCount + '/' + CHAPTERS.length + ' chapters</span></div>' +
+      '<div class="navprog-b"><div style="width:' + Math.round(doneCount / CHAPTERS.length * 100) + '%"></div></div></div>' +
+      '<div class="searchbox"><input id="q" type="search" placeholder="Search topics…" aria-label="Search topics" autocomplete="off"></div>' +
+      '<div id="search-results"></div><div id="nav-links">';
     var lastG = '';
     PAGES.forEach(function (p) {
       if (p.g !== lastG) { html += '<div class="group">' + p.g + '</div>'; lastG = p.g; }
-      var tick = progress[p.f] && progress[p.f].done ? '<span class="tick">✓</span>' : '';
-      html += '<a href="' + p.f + '" class="' + (p.f === here ? 'here' : '') + '">' + tick + p.t + '</a>';
+      var done = progress[p.f] && progress[p.f].done;
+      var isCh = /^s\d-/.test(p.f);
+      var title = isCh ? p.t.replace(/^\d+\.\s*/, '') : p.t;
+      var badge = isCh ? '<span class="ico num">' + (done ? '✓' : p.t.match(/^(\d+)/)[1]) + '</span>'
+                       : '<span class="ico">' + (ICONS[p.f] || '•') + '</span>';
+      html += '<a href="' + p.f + '" class="nv' + (p.f === here ? ' here' : '') + (done ? ' done' : '') + '"' +
+        (p.f === here ? ' aria-current="page"' : '') + '>' + badge + '<span class="lbl">' + esc(title) + '</span></a>';
+      if (p.f === here) html += toc;
     });
+    html += '</div><button type="button" class="theme-btn theme-toggle"></button>';
     nav.innerHTML = html;
-    var inp = document.getElementById('q');
+    nav.querySelector('.theme-toggle').addEventListener('click', toggleTheme);
+
+    // Mobile top bar: menu, current page, theme
+    var bar = document.createElement('div');
+    bar.className = 'mbar';
+    bar.innerHTML = '<button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav">☰</button>' +
+      '<b>' + esc(curPage ? curPage.t : 'ACI Learning Platform') + '</b><button type="button" class="theme-toggle" data-short="1"></button>';
+    var layout = document.querySelector('.layout');
+    layout.parentNode.insertBefore(bar, layout);
+    var scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    layout.parentNode.insertBefore(scrim, layout);
+    var mb = bar.querySelector('.menu-btn');
+    function setOpen(o) {
+      document.body.classList.toggle('nav-open', o);
+      mb.textContent = o ? '✕' : '☰';
+      mb.setAttribute('aria-expanded', o ? 'true' : 'false');
+      mb.setAttribute('aria-label', o ? 'Close menu' : 'Open menu');
+    }
+    mb.addEventListener('click', function () { setOpen(!document.body.classList.contains('nav-open')); });
+    scrim.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.toc a, #search-results a');
+      if (a) setOpen(false);
+    });
+    window.addEventListener('resize', function () { if (window.innerWidth > 860) setOpen(false); });
+    bar.querySelector('.theme-toggle').addEventListener('click', toggleTheme);
+    applyTheme(curTheme());
+
+    var here_el = nav.querySelector('a.here');
+    if (here_el && here_el.scrollIntoView) { var navTop = here_el.offsetTop - 140; nav.scrollTop = Math.max(0, navTop); }
+
+    var inp = document.getElementById('q'), links = document.getElementById('nav-links');
     inp.addEventListener('input', function () {
       var v = inp.value.trim().toLowerCase(), out = document.getElementById('search-results');
-      if (!v) { out.innerHTML = ''; return; }
-      var hits = SEARCH.filter(function (s) { return s[0].toLowerCase().indexOf(v) > -1; }).slice(0, 8);
-      out.innerHTML = hits.map(function (h) { return '<a href="' + h[1] + '">' + h[0] + '</a>'; }).join('') || '<div class="muted">No match</div>';
+      if (!v) { out.innerHTML = ''; links.style.display = ''; return; }
+      var hits = SEARCH.filter(function (s) { return s[0].toLowerCase().indexOf(v) > -1; }).slice(0, 10);
+      out.innerHTML = hits.map(function (h) { return '<a href="' + h[1] + '">' + esc(h[0]) + '</a>'; }).join('') || '<div class="muted nores">No match</div>';
+      links.style.display = 'none';
     });
   }
+
+  // Make wide tables scroll sideways on small screens
+  document.querySelectorAll('main table').forEach(function (t) {
+    if (t.parentNode.classList.contains('tw')) return;
+    var w = document.createElement('div'); w.className = 'tw';
+    t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
 
   // ---------- Visit tracking and completion ----------
   progress[here] = progress[here] || { visited: false, done: false };
